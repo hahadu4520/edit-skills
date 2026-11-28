@@ -46,6 +46,18 @@ TRANS_BANNED = {
 }
 
 
+def fit_recording_crop(x, y, width, source_width, source_height, panel_width, panel_height):
+    """Keep an aspect-matched crop within the source raster."""
+    if width <= 0:
+        raise ValueError("录屏取景宽度必须大于零")
+    ratio = panel_height / panel_width
+    width = min(width, source_width, source_height / ratio)
+    height = width * ratio
+    x = min(max(x, 0), source_width - width)
+    y = min(max(y, 0), source_height - height)
+    return x, y, width, height
+
+
 class RuleError(Exception):
     pass
 
@@ -106,7 +118,7 @@ def check(segs, clips, chap=None, names=None):
 
 if __name__ == "__main__":
     E = os.path.dirname(os.path.abspath(__file__)) if len(sys.argv) < 2 else sys.argv[1]
-    ld = lambda n, d=None: json.load(open(os.path.join(E, n))) if os.path.exists(os.path.join(E, n)) else d
+    ld = lambda n, d=None: json.load(open(os.path.join(E, n), encoding="utf-8")) if os.path.exists(os.path.join(E, n)) else d
     try:
         check(ld("segs.json", []), ld("clips.json", {}), ld("chap.json"), ld("chap_names.json"))
     except RuleError as e:

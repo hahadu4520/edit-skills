@@ -1,0 +1,18 @@
+{
+  "id": "slant-dual-hypothesis",
+  "name": "斜向一刀切双动态实景观点对撞 (A OR B)",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "layout_class": "斜切分屏",
+  "summary": "替代呆板的正中两行设问大字：左右斜向切分两段不同情绪的动态实景视频，左靠左对齐排观点 A，右靠右对齐排观点 B，斜向分割刃居中嵌 OR 徽章。",
+  "needs": [
+    "live_video_2x"
+  ],
+  "dims": {
+    "1 排版与布局": "斜切双实景对撞",
+    "9 动效": "swipe-reveal + slide_bottom"
+  }
+}

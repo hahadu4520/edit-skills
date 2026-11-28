@@ -221,3 +221,9 @@ python <SKILL>/scripts/review/review.py serve <workdir> --video <workdir>/vlog_�
 - `shared/templates/engine.py`（渲染器）、`shared/music/`（配乐生成和测节拍）、`shared/vlog/arrange.py`（城市电影感编排）、`shared/vlog/collage.py`（拼贴清单开场编排）
 
 改正本，再在仓库里跑 `bash shared/sync.sh` 复制进来，不要只改复制品。新模板的加法见 `templates/README.md`。这些模板现在都是 △，用户看过真实素材的样片后再转 ✓。
+
+## 统一标准双层分镜表规范（代码门禁强制，严禁手敲自由格式表格）
+凡需在开剪前输出或更新分镜策划表，统一读取本目录 `style.json` 并调用 `scripts/plan/plan.py`：
+1. `python <SKILL>/scripts/plan/plan.py scaffold <原片或字幕> <本风格id> <workdir>` 生成预填 100% 逐字稿的 `plan.draft.json`；
+2. 渲染各镜关键帧图片后，运行 `python <SKILL>/scripts/plan/plan.py validate <workdir>/plan.json --workdir <workdir>` 过五道代码门禁；
+3. 运行 `python <SKILL>/scripts/plan/plan.py render <workdir>/plan.json --workdir <workdir> --out <workdir>/分镜策划表.md` 确定性导出标准两层分镜表。

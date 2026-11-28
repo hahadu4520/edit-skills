@@ -269,8 +269,58 @@ def pixel(wd, dur):
                 thumbs_at=[(a + b) / 2 for _, a, b in seg])
 
 
+
+# ---------- 通用双层分镜协议 (plan.json) ----------
+def unified_plan(wd, dur):
+    plan = jload(os.path.join(wd, "plan.json"))
+    W, H = 1920, 1080
+    shots, sub_track, trans = [], [], []
+    thumbs_at = []
+    for i, s in enumerate(plan.get("shots", [])):
+        t0, t1 = float(s["t0"]), float(s["t1"])
+        thumbs_at.append((t0 + t1) / 2.0)
+        shots.append(dict(
+            id=s["id"], t0=t0, t1=t1, name=f"{s['id']} {s['semantic_role']}", thumb=i,
+            src=f"plan.json shots[{i}]", ph="例：这一镜节奏再紧凑些",
+            f=[{"k": "role", "label": "叙事职责", "type": "text", "v": s["semantic_role"]},
+               {"k": "cam", "label": "空间机位", "type": "ro", "v": s.get("camera_preset", "")}]
+        ))
+        if i > 0:
+            tr = s.get("transition_in", "cut")
+            trans.append(dict(t0=t0, t1=min(dur, t0 + 0.3), name=f"{plan['shots'][i-1]['id']} → {s['id']}",
+                              src=f"plan.json shots[{i}].transition_in", ph="例：改成穿框转场",
+                              f=[{"k": "kind", "label": "转场", "type": "seg", "v": TRANS_NAME.get(tr, tr), "opts": TRANS_OPTS}]))
+        for j, sc in enumerate(s.get("sub_cuts", [])):
+            sub_track.append(dict(
+                id=sc["sub_id"], t0=float(sc["t0"]), t1=float(sc["t1"]),
+                name=f"{sc['sub_id']} [{sc['media_type']}] {sc['trigger_cue']}",
+                src=f"plan.json shots[{i}].sub_cuts[{j}]", ph="例：换一段更清晰的动态视频",
+                f=[{"k": "tmpl", "label": "版式模板", "type": "text", "v": sc.get("template_id", "")},
+                   {"k": "asset", "label": "素材源", "type": "text", "v": sc.get("asset_src", "")},
+                   {"k": "desc", "label": "画面内容", "type": "text", "v": sc.get("visual_desc", "")}]
+            ))
+    stops = [dict(t0=float(x["t"]), t1=min(dur, float(x["t"]) + 0.6), name=f"BGM急停: {x['cue']}",
+                  src=f"plan.json header.episode.sudden_stops[{k}]", ph="例：急停提前0.2秒",
+                  f=[{"k": "cue", "label": "急停词", "type": "text", "v": x["cue"]}])
+             for k, x in enumerate(plan.get("header", {}).get("episode", {}).get("sudden_stops", []))]
+    tracks = [dict(key="shot", name="语义镜头", items=shots),
+              dict(key="subcut", name="动态子切刀", items=sub_track),
+              dict(key="trans", name="转场", items=trans)]
+    if stops:
+        tracks.append(dict(key="bgm", name="配乐急停点", items=stops))
+    ep_cfg = plan.get("header", {}).get("episode", {})
+    ep = [{"k": "bilingual", "label": "字幕", "type": "seg", "v": ep_cfg.get("bilingual", "只中文"),
+           "opts": [{"v": "只中文"}, {"v": "中英双语"}]},
+          {"k": "bgm_plan", "label": "配乐方案", "type": "text", "v": ep_cfg.get("bgm_plan", "")}]
+    return dict(style="plan", styleName=plan.get("header", {}).get("style_ref", "标准分镜工程"),
+                W=W, H=H, bg="#EDF1F7", tracks=tracks, ep=ep,
+                epHint="点击任意动态子切刀即可单独替换视频或微调卡片，仅重渲该切刀帧",
+                subRect=[0.1, 0.84, 0.8, 0.12], thumbs_at=thumbs_at)
+
+
 # 风格：(读工程, 认目录, 找成片)
-STYLES = {"course": (course, lambda wd: os.path.exists(os.path.join(wd, "ed", "segs.json")) or os.path.exists(os.path.join(wd, "segs.json")), None),
+STYLES = {"plan": (unified_plan, lambda wd: os.path.exists(os.path.join(wd, "plan.json")), None),
+          "course": (course, lambda wd: os.path.exists(os.path.join(wd, "ed", "segs.json")) or os.path.exists(os.path.join(wd, "segs.json")), None),
           "koubo": (koubo, lambda wd: os.path.exists(os.path.join(wd, "config.json")) and "src" in koubo_cfg(wd), koubo_video),
           "pixel": (pixel, lambda wd: bool(pixel_src(wd)), None)}
 

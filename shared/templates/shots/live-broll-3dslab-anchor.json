@@ -1,0 +1,19 @@
+{
+  "id": "live-broll-3dslab-anchor",
+  "name": "动态实景底 + 右侧微倾 3D 图表板 + 左上回挂锚定小卡",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "layout_class": "全屏内容",
+  "summary": "底层保持清晰或轻虚化的城市/行业动态实拍视频，右侧悬浮微倾 3D 瓷白实盘图表板，已讲完的前序指标缩小锚定在左上角跨镜保留（card-morph-anchor）。",
+  "needs": [
+    "live_video",
+    "chart_series"
+  ],
+  "dims": {
+    "1 排版与布局": "动态实景 + 右3D板 + 左上锚定小卡",
+    "9 动效": "swipe-reveal + card-morph-anchor"
+  }
+}

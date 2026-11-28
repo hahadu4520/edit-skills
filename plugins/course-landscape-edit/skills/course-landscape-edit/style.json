@@ -1,0 +1,67 @@
+{
+  "schema_version": "2.0",
+  "id": "course-landscape",
+  "name": "横版课程剪辑",
+  "summary": "16:9 讲课实操视频：米白画布，左课件/录屏/动效卡(1360x765) + 右固定人像小窗(432x520) + 顶部章节进度条 + 双语字幕。",
+  "canvas": {
+    "aspect": "16:9",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "fps": 30
+  },
+  "safe_areas": {
+    "subtitle_zone": "底部 y≈980 居中",
+    "reserved_zones": "顶部进度条 y:0~72 + 右侧人像窗 x:1440~1872",
+    "content_bounds": "左内容区 x:48..1408, y:112..877"
+  },
+  "tokens": {
+    "canvas_bg": "#F4F2EE",
+    "brand_blue": "#2F6BFF",
+    "slide_blue": "#1E88E5",
+    "accent_orange": "#F06A1C",
+    "ink": "#141414",
+    "white": "#FFFFFF"
+  },
+  "fonts": {
+    "subtitle": [
+      "fonts/SmileySans-Oblique.ttf"
+    ],
+    "en": [
+      "fonts/Inter-SemiBold.otf"
+    ]
+  },
+  "subtitle": {
+    "enabled": true,
+    "bilingual": "中英双语",
+    "entry_primitive": "burn-in",
+    "position": "y≈980 半透明黑底条"
+  },
+  "progress_bar": {
+    "enabled": true,
+    "spec": "顶部分段进度条 + 章节名（蓝 #2F6BFF）"
+  },
+  "portrait_anchor": {
+    "present": true,
+    "framing": "右侧 432x520 圆角框（露肩和手）",
+    "camera_rule": "人像框固定不动；左录屏 0.6s 快推定格，禁慢推"
+  },
+  "templates": {
+    "shots": {},
+    "sequences": {}
+  },
+  "rules": {
+    "max_subcut_sec": 9.0,
+    "opening_max_static_wait_sec": 0.8,
+    "require_live_video_for_entities": false,
+    "forbid_single_side_thick_border": true,
+    "forbid_centered_naked_stat": true,
+    "forbid_repeated_slide_header": false,
+    "forbid_literal_title_on_metaphor_video": true,
+    "forbidden_colors": [
+      "#FFE600"
+    ],
+    "bgm_sudden_stop_on_reversal": false
+  }
+}

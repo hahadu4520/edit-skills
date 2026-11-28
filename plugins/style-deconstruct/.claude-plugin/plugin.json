@@ -1,0 +1,8 @@
+{
+  "name": "style-deconstruct",
+  "description": "参考视频剪辑与动效风格拆解器（edit-skills 产品底座）：输入任意参考视频，按『全局恒定底座 + 语义镜头（100%逐字台词 + 素材来源构成 + motion-vocabulary 动效原语）』两层规范拆解并导出可复刻风格包 style_pack.json 与四层标准报告。",
+  "version": "1.0.0",
+  "author": {
+    "name": "hahadu"
+  }
+}

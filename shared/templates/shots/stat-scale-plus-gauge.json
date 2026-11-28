@@ -1,0 +1,20 @@
+{
+  "id": "stat-scale-plus-gauge",
+  "name": "非对称大数字体量参照条 + 右侧微倾 3D 表盘卡",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "layout_class": "非对称分屏 (60/40)",
+  "summary": "替代呆板的正中明黄裸数字：动态实景底左半侧渐变压暗排纯白/绯红大数字 + 具象参照物进度条（如相当于跌掉1个特斯拉市值），右半侧滑入微倾 3D 瓷白表盘与走势卡。",
+  "needs": [
+    "live_video",
+    "stat_value",
+    "gauge_series"
+  ],
+  "dims": {
+    "1 排版与布局": "左数+参照条 / 右3D表盘",
+    "9 动效": "counting-dynamic-scale + stat-bars-and-fills"
+  }
+}

@@ -123,3 +123,9 @@ python <SKILL>/scripts/templates/engine.py render <workdir>/opening.json <workdi
 - 封面风格（参考小红书知识博主封面）：粗宋体或毛笔大字，白字加柔和阴影，**不能像字幕**；字要端正、横排，不倾斜，不用夸张卡通字。
 - 封面挑帧：**先挑有笑容、脸居中的帧**，再挪字的位置，不要为了留白挑帧；字可以压到头发，**不能压五官**；**放大检查镜片，有反光就不用**。
 - 做 3 版给用户挑。
+
+## 统一标准双层分镜表规范（代码门禁强制，严禁手敲自由格式表格）
+凡需在开剪前输出或更新分镜策划表，统一读取本目录 `style.json` 并调用 `scripts/plan/plan.py`：
+1. `python <SKILL>/scripts/plan/plan.py scaffold <原片或字幕> <本风格id> <workdir>` 生成预填 100% 逐字稿的 `plan.draft.json`；
+2. 渲染各镜关键帧图片后，运行 `python <SKILL>/scripts/plan/plan.py validate <workdir>/plan.json --workdir <workdir>` 过五道代码门禁；
+3. 运行 `python <SKILL>/scripts/plan/plan.py render <workdir>/plan.json --workdir <workdir> --out <workdir>/分镜策划表.md` 确定性导出标准两层分镜表。

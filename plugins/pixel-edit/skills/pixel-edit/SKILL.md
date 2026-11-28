@@ -128,3 +128,9 @@ description: 「像素风剪辑」：给真人口播视频加星露谷式像素 
   - 这几项是维度表「11 布景、配色与字体」里的「本集」属性，整集一起换。换布景（比如草地换成像素教室）：先拿 3 个现有 B 镜头出新布景的关键帧给 du 看；确认后只重画 world 层（`world.py`、`assets.py` 的地块和道具），UI 层、主角、小怪、HD-2D 光效和转场都不动，再重渲所有 B 段。
 - **每个镜头新想**：具体比喻和道具，同一个道具不跨期反复当主角。
 - 真正复用的是“动作套路”：保存一个状态 / 从 A 搬到 B / 一串版本再回退 / 分叉再合并 / 两方撞车 / 申请→审批→生效。同一个套路一期最多用 2 次，两次换不同视角。
+
+## 统一标准双层分镜表规范（代码门禁强制，严禁手敲自由格式表格）
+凡需在开剪前输出或更新分镜策划表，统一读取本目录 `style.json` 并调用 `scripts/plan/plan.py`：
+1. `python <SKILL>/scripts/plan/plan.py scaffold <原片或字幕> <本风格id> <workdir>` 生成预填 100% 逐字稿的 `plan.draft.json`；
+2. 渲染各镜关键帧图片后，运行 `python <SKILL>/scripts/plan/plan.py validate <workdir>/plan.json --workdir <workdir>` 过五道代码门禁；
+3. 运行 `python <SKILL>/scripts/plan/plan.py render <workdir>/plan.json --workdir <workdir> --out <workdir>/分镜策划表.md` 确定性导出标准两层分镜表。

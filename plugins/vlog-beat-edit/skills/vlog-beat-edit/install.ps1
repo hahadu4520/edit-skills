@@ -1,4 +1,4 @@
-# vlog 卡点剪辑技能一键安装（Windows）
+﻿# vlog 卡点剪辑技能一键安装（Windows）
 # 用法：在 PowerShell 里运行
 #   powershell -ExecutionPolicy Bypass -File install.ps1
 $ErrorActionPreference = "Stop"

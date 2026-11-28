@@ -17,14 +17,22 @@ job.json 见 templates/README.md「任务文件」一节。
 """
 import json, os, sys, math, subprocess, glob
 try:
-    import numpy as np, cv2
+    import numpy as np
 except ImportError:
-    raise SystemExit("缺 numpy / opencv：运行技能目录里的 install.sh（Windows：install.ps1）装好再用版式模板。")
+    raise SystemExit("缺 numpy：运行技能目录里的 install.sh（Windows：install.ps1）装好再用版式模板。")
+try:
+    import cv2
+except ImportError:
+    cv2 = None
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageOps
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# 插件里的复制品在 <here>/library；仓库里的正本在仓库根目录
-LIB_DIRS = [os.path.join(HERE, "library"), os.path.normpath(os.path.join(HERE, "..", ".."))]
+# 插件里的复制品在 <here>/library；仓库正本在 shared/templates/ 及 plugins/*/skills/*/style.json
+LIB_DIRS = [
+    os.path.join(HERE, "library"),
+    HERE,
+    os.path.normpath(os.path.join(HERE, "..", "..")),
+]
 FPS = 30
 MODELS = {  # 人像分割和人脸位置（Google MediaPipe，Apache-2.0），第一次用时自动下载到 models 目录
     "selfie_multiclass_256x256.tflite": "https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite",
@@ -45,17 +53,44 @@ def model(models_dir, name):
 
 # ---------------------------------------------------------------- 读库
 def _find(kind, name):
-    sub = {"shot": "templates/shots", "sequence": "templates/sequences", "style": "styles"}[kind]
+    if os.path.isfile(name):
+        return name
+    if kind == "style":
+        # 1. 插件自身目录下的 style.json（当 engine.py 位于 scripts/templates/ 时为 ../../style.json）
+        own = os.path.normpath(os.path.join(HERE, "..", "..", "style.json"))
+        if os.path.isfile(own):
+            with open(own, encoding="utf-8") as f:
+                if json.load(f).get("id") == name:
+                    return own
+        # 2. 仓库 plugins/*/skills/*/style.json
+        repo_root = os.path.normpath(os.path.join(HERE, "..", ".."))
+        for cand in glob.glob(os.path.join(repo_root, "plugins", "*", "skills", "*", "style.json")):
+            with open(cand, encoding="utf-8") as f:
+                if json.load(f).get("id") == name:
+                    return cand
+        # 3. 兼容 library/styles/<name>.json
+        for d in LIB_DIRS:
+            p = os.path.join(d, "styles", name + ".json")
+            if os.path.exists(p):
+                return p
+        raise SystemExit(f"找不到style：{name}")
+
+    sub_rel = {"shot": "shots", "sequence": "sequences"}[kind]
     for d in LIB_DIRS:
-        p = os.path.join(d, sub, name + ".json")
-        if os.path.exists(p):
-            return p
+        for cand in (os.path.join(d, "templates", sub_rel, name + ".json"), os.path.join(d, sub_rel, name + ".json")):
+            if os.path.exists(cand):
+                return cand
     raise SystemExit(f"找不到{kind}：{name}")
 
 
 def load(kind, name):
     with open(_find(kind, name), encoding="utf-8") as f:
-        return json.load(f)
+        d = json.load(f)
+    if kind == "style" and isinstance(d.get("canvas"), dict):
+        d = dict(d)
+        d["aspect"] = d["canvas"]["aspect"]
+        d["canvas"] = d["canvas"]["resolution"]
+    return d
 
 
 def style_dir(name):
@@ -86,9 +121,12 @@ class Style:
             p, _, idx = cand.partition("#")
             p = os.path.expanduser(p)
             if not os.path.isabs(p):
-                # 相对路径按风格对应技能的 fonts/ 找，仓库里在 plugins/*/skills/*/fonts
-                hits = [os.path.join(self.base, "..", p)] + glob.glob(os.path.join(self.base, "..", "plugins", "*", "skills", "*", p))
-                hits += [os.path.join(HERE, "..", "..", p)]
+                # 相对路径优先按风格所在技能目录（self.base = plugins/<p>/skills/<p>）的 fonts/ 找
+                hits = [
+                    os.path.join(self.base, p),
+                    os.path.join(HERE, "..", "..", p),
+                    os.path.join(self.base, "..", p),
+                ] + glob.glob(os.path.join(HERE, "..", "..", "plugins", "*", "skills", "*", p))
                 p = next((h for h in hits if os.path.exists(h)), p)
             if os.path.exists(p):
                 return p, int(idx or 0)

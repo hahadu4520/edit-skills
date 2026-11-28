@@ -8,6 +8,18 @@
   },
   "plugins": [
     {
+      "name": "style-deconstruct",
+      "source": "./plugins/style-deconstruct",
+      "description": "参考视频拆解与新片分镜策划器（上游底座）：拆解任意参考视频归纳 style.json，并对用户新口播原片执行五道代码门禁，输出带实渲关键帧的标准两层分镜表。",
+      "version": "2.0.0"
+    },
+    {
+      "name": "financial-explainer-edit",
+      "source": "./plugins/financial-explainer-edit",
+      "description": "深度商业/财经解说剪辑（小Lin说×Bloomberg风）：浅色冷铂3D实盘沙盘 + 30fps真动态实景混剪 + 报刊研报原件荧光笔划线 + BGM反转急停。",
+      "version": "1.0.0"
+    },
+    {
       "name": "koubo-edit",
       "source": "./plugins/koubo-edit",
       "description": "朴素版口播：粗剪去停顿口误、整条字幕（可中英双语）、花字和编号清单、限流词哔声打码、3 版 3:4 封面。",
@@ -29,6 +41,12 @@
       "name": "vlog-beat-edit",
       "source": "./plugins/vlog-beat-edit",
       "description": "vlog 卡点剪辑：按配乐拍子剪 ins 感 vlog 开头，钩子停在前奏、落点后每半拍硬切、细衬线英文大标题（可压在人身后）；配乐可现场合成或用现成的歌测节拍；另有城市电影感模板（按素材关系排镜头）和拼贴清单开场模板（定格拼贴 + 地点清单加速快闪 + 致谢卡，适合团建出游）。",
+      "version": "0.1.0"
+    },
+    {
+      "name": "tutorial-portrait-edit",
+      "source": "./plugins/tutorial-portrait-edit",
+      "description": "竖版实操教程：3:4 全屏口播、上方素材＋下方满宽人像两侧轻虚化、全屏成片＋右下圆窗、课程蓝步骤标签及双语字幕。",
       "version": "0.1.0"
     }
   ]

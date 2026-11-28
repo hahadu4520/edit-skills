@@ -1,0 +1,19 @@
+{
+  "id": "doc-cutout-highlighter",
+  "name": "真实报刊/做空研报原件裁切 + 内嵌动态画面 + 荧光笔划线",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "layout_class": "全屏内容",
+  "summary": "实景虚化背景上微倾悬浮真实英文报刊/投行研报纸张版面（四边等宽细线，无AI单侧粗条），右侧插图框播放 30fps 动态视频，正文关键数字随口播实时扫过荧光笔高亮并配内嵌中文要点框。",
+  "needs": [
+    "live_video",
+    "doc_headline"
+  ],
+  "dims": {
+    "1 排版与布局": "3D微倾纸质原件 + 内嵌动态窗",
+    "8 标注": "荧光笔高亮扫过 (marker-highlight)"
+  }
+}

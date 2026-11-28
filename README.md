@@ -8,12 +8,15 @@
 
 | 风格 | 插件名 | 适合什么视频 | 出什么 |
 |---|---|---|---|
+| 参考视频拆解与新片策划器（上游底座） | `style-deconstruct` | 上传参考视频拆风格 + 上传自己口播片排标准分镜 | 四层拆解报告 + 标准风格单 `style.json` + 经五道代码门禁校验的**带实渲关键帧两层新片分镜表** |
+| 深度商业/财经解说剪辑 | `financial-explainer-edit` | 商业拆解、宏观财经、深度科普（小Lin说 × Bloomberg 混剪风） | 16:9 浅色冷铂 3D 实盘沙盘 + `30fps` 真动态实景混剪（`3s/刀`）+ 报刊研报原件荧光笔划线 + BGM 反转急停 |
 | 朴素版口播 | `koubo-edit` | 真人口播，想快速出一条干净的成片 | 粗剪去停顿口误、整条字幕（可中英双语）、花字和编号清单、限流词哔声打码、3 版 3:4 封面 |
 | 像素风剪辑 | `pixel-edit` | 讲概念的口播，想加有记忆点的画面 | 星露谷式像素 B-roll、像素 Agent 界面卡片、3:4 竖版 + 16:9 双语横版、各平台封面 |
 | 横版课程剪辑 | `course-landscape-edit` | 讲课、教程，带操作录屏和提示词 | 16:9 课程视频：左课件/录屏/动效卡 + 右人像小窗、开场效果对比、顶部章节进度条、中英双语字幕 |
 | vlog 卡点剪辑（△ 试用） | `vlog-beat-edit` | 旅行、日常的手机素材，想要 ins 感快剪开头 | 9:16 vlog 开头：钩子停在前奏、落点后每半拍硬切、细衬线英文大标题（可字在人后）、原片色调；配乐现场合成或用你的歌测节拍。另有「城市电影感」模板：按素材之间的关系排一座城市的风景人文；「拼贴清单开场」模板：团建、朋友出游，定格拼贴 + 地点清单快闪 + 致谢卡 |
+| 竖版实操教程 | `tutorial-portrait-edit` | 软件操作、AI 工具教程，沿用 Vlog＋Agent 第六版风格 | 3:4 视频、真实录屏、下方满宽人像两侧虚化、右下圆窗、双语字幕和蓝色步骤标签 |
 
-每个风格的样片截图和详细说明，见各自目录里的 README：[koubo-edit](plugins/koubo-edit/skills/koubo-edit/README.md) · [pixel-edit](plugins/pixel-edit/skills/pixel-edit/README.md) · [course-landscape-edit](plugins/course-landscape-edit/skills/course-landscape-edit/README.md) · [vlog-beat-edit](plugins/vlog-beat-edit/skills/vlog-beat-edit/README.md)。
+每个风格的样片截图和详细说明，见各自目录里的 README：[style-deconstruct](plugins/style-deconstruct/skills/style-deconstruct/README.md) · [financial-explainer-edit](plugins/financial-explainer-edit/skills/financial-explainer-edit/README.md) · [koubo-edit](plugins/koubo-edit/skills/koubo-edit/README.md) · [pixel-edit](plugins/pixel-edit/skills/pixel-edit/README.md) · [course-landscape-edit](plugins/course-landscape-edit/skills/course-landscape-edit/README.md) · [vlog-beat-edit](plugins/vlog-beat-edit/skills/vlog-beat-edit/README.md) · [tutorial-portrait-edit](plugins/tutorial-portrait-edit/skills/tutorial-portrait-edit/README.md)。
 
 ## 安装
 
@@ -62,22 +65,27 @@ bash ~/.edit-skills/plugins/koubo-edit/skills/koubo-edit/install.sh   # 安装�
 ```
 .claude-plugin/marketplace.json        插件市场清单，每个风格在这里登记一行
 plugins/
+  style-deconstruct/                   参考视频拆解与新片两层分镜策划器（上游底座）
+  financial-explainer-edit/            深度商业/财经解说剪辑（浅色冷铂+动态实景混剪）
   koubo-edit/                          朴素版口播
   pixel-edit/                          像素风剪辑
   course-landscape-edit/               横版课程剪辑
   vlog-beat-edit/                      vlog 卡点剪辑
+  tutorial-portrait-edit/              竖版实操教程
     .claude-plugin/plugin.json         插件信息
     hooks/hooks.json                   每次打开 Claude Code 时自检依赖，缺了就提醒 Agent 先安装
-    skills/course-landscape-edit/
+    skills/<插件名>/
+      style.json                       本风格机器可读参数单（v2.0，收口全部全局维度与防 AI 门禁阈值）
       SKILL.md                         给 Agent 的操作手册（第 0 步是自检依赖）
-      AGENTS.md / README.md            给其他 Agent 的入口 / 给人看的说明
+      AGENTS.md / README.md            给其他 Agent（Codex / 豆包工作 / Cursor）的入口 / 给人看的说明
       check.sh / install.sh            依赖自检 / 一键安装（Windows 是 .ps1）
       scripts/                         样板片的完整剪辑工程，新片照着改
       fonts/  examples/                字体 / 样板片的时间轴和截图
 DIMENSIONS.md                          剪辑维度配置表：所有风格和审片台的总表
-templates/                             模板库：镜头模板、片段模板（如口播开头），说明见 templates/README.md
-styles/                                风格文件：每个风格的皮肤（颜色、字体）和开放的模板
-shared/                                各风格共用的代码：审片台 review/、版式模板渲染器 templates/、配乐与卡点 music/
+shared/                                各插件共用的核心正本（运行 python shared/sync.py 自动分发到各插件）：
+  plan/                                全风格统一双层分镜策划与 Anti-AI 代码门禁（plan.py / anti_ai_lint.py）
+  templates/                           公共非对称版式模板库（shots/、sequences/）与渲染器 engine.py
+  broll/  music/  review/              30fps 动态视频帧预解组件、配乐卡点与急停混音、多轨审片台
 install.sh / install.ps1               非 Claude Code 的安装脚本：install.sh <插件名>
 ```
 

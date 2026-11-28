@@ -1,4 +1,4 @@
-# 依赖自检（Windows）：powershell -ExecutionPolicy Bypass -File check.ps1
+﻿# 依赖自检（Windows）：powershell -ExecutionPolicy Bypass -File check.ps1
 $D = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Miss = @()
 if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) { $Miss += "ffmpeg" }

@@ -1,17 +1,32 @@
-import json,subprocess,sys,os,numpy as np,cv2
+import argparse,json,subprocess,os,numpy as np,cv2
+import rules
+import verify_timeline
 from PIL import Image,ImageDraw,ImageFont
 E=os.path.dirname(os.path.abspath(__file__))
-SRC=os.path.dirname(E)+'/src_cut.mp4'
-OUT=sys.argv[1]; T0=float(sys.argv[2]); T1=float(sys.argv[3])
+parser = argparse.ArgumentParser()
+parser.add_argument("output")
+parser.add_argument("start", type=float)
+parser.add_argument("end", type=float)
+parser.add_argument("--approved-duration", type=float)
+args = parser.parse_args()
+OUT, T0, T1 = args.output, args.start, args.end
+original = os.path.join(os.path.dirname(E), "src.mp4")
+trimmed = os.path.join(os.path.dirname(E), "src_cut.mp4")
+SRC = original if os.path.exists(original) and args.approved_duration is None else trimmed
 FPS=30;W,H=1920,1080
-segs=json.load(open(E+'/segs.json'))
-CLIPF=E+'/clips.json';subs=json.load(open(E+'/subs.json'));en=open(E+'/en.txt').read().split('\n')
+if args.approved_duration is not None:
+    try:
+        verify_timeline.check(original, SRC, args.approved_duration, FPS)
+    except (OSError, subprocess.CalledProcessError, KeyError, ValueError) as error:
+        parser.error(str(error))
+segs=json.load(open(E+'/segs.json',encoding='utf-8'))
+CLIPF=E+'/clips.json';subs=json.load(open(E+'/subs.json',encoding='utf-8'));en=open(E+'/en.txt',encoding='utf-8').read().split('\n')
 PX,PY,PW,PH=48,112,1360,765
 BW,BH=432,520;BX=W-48-BW;BY=PY+PH-BH
 SW=int(1080*BW/BH);SX=600-SW//2
-CH=json.load(open(E+'/chap.json'));NCH=len(CH)-1  # 章节数不固定，按 chap.json 自动算
-CHN=json.load(open(E+'/chap_names.json')) if os.path.exists(E+'/chap_names.json') else None
-import rules;rules.check(segs,json.load(open(CLIPF)) if os.path.exists(CLIPF) else {},CH,CHN)  # 运镜/转场/章节表不合规就直接报错
+CH=json.load(open(E+'/chap.json',encoding='utf-8'));NCH=len(CH)-1  # 章节数不固定，按 chap.json 自动算
+CHN=json.load(open(E+'/chap_names.json',encoding='utf-8')) if os.path.exists(E+'/chap_names.json') else None
+rules.check(segs,json.load(open(CLIPF,encoding='utf-8')) if os.path.exists(CLIPF) else {},CH,CHN)  # 运镜/转场/章节表不合规就直接报错
 def rmask(w,h,r):
     m=np.zeros((h,w),np.uint8)
     cv2.rectangle(m,(r,0),(w-1-r,h-1),255,-1);cv2.rectangle(m,(0,r),(w-1,h-1-r),255,-1)
@@ -49,7 +64,7 @@ CMPBG={k:np.array(Image.open(f'{E}/cmpbg/{k}.png').convert('RGB')) for k in ('bo
 CM=rmask(340,604,22).astype(np.float32)[:,:,None]/255
 CMPF={k:np.array(Image.open(f'{E}/cmpfull/{k}.png').convert('RGB')) for k in ('both','rmiss','lmiss')}
 FVW,FVH,FVY,FLX,FRX=432,768,112,468,1020;FM=rmask(FVW,FVH,24).astype(np.float32)[:,:,None]/255
-CLIPS=json.load(open(CLIPF))
+CLIPS=json.load(open(CLIPF,encoding='utf-8'))
 SF=ImageFont.truetype(E+'/fonts/SmileySans-Oblique.ttf',34)
 def tagged(img,tag):
     im=Image.fromarray(img);d=ImageDraw.Draw(im);b=d.textbbox((0,0),tag,font=SF);w,h=b[2]-b[0]+40,b[3]-b[1]+24
@@ -88,8 +103,8 @@ def panel(k,t):
         cl=next((q for q in CLP if lt<q[1]),CLP[-1]);a0,a1,d,b0,b1=cl[:5];zs=cl[5] if len(cl)>5 else 0.5
         n=nfr.setdefault(d,len(os.listdir(E+'/'+d)));i=min(max(int((lt-a0)*FPS),0),n-1)
         a=cv2.cvtColor(cv2.imread(f'{E}/{d}/{i+1:05d}.jpg'),cv2.COLOR_BGR2RGB)
-        u=min(1,max(0,(lt-a0-zs)/0.6)) if b0[2]!=b1[2] else min(1,max(0,(lt-a0)/(a1-a0)));u=u*u*(3-2*u);x,y,w=[b0[q]+(b1[q]-b0[q])*u for q in range(3)];h=w*PH/PW
-        x=min(max(0,x),a.shape[1]-w);y=min(max(0,y),a.shape[0]-h)
+        u=min(1,max(0,(lt-a0-zs)/0.6)) if b0[2]!=b1[2] else min(1,max(0,(lt-a0)/(a1-a0)));u=u*u*(3-2*u);x,y,w=[b0[q]+(b1[q]-b0[q])*u for q in range(3)]
+        x,y,w,h=rules.fit_recording_crop(x,y,w,a.shape[1],a.shape[0],PW,PH)
         M=np.float32([[PW/w,0,-x*PW/w],[0,PH/h,-y*PH/h]])
         return cv2.warpAffine(a,M,(PW,PH),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)
     if ty=='rec':
@@ -98,8 +113,8 @@ def panel(k,t):
         for j in range(len(Z)-1):
             if lt<Z[j+1][0]: break
         a0,a1=Z[j],Z[min(j+1,len(Z)-1)];u=0 if a1[0]==a0[0] else min(1,max(0,(lt-a0[0])/(a1[0]-a0[0])));u=u*u*(3-2*u)
-        x,y,w=[a0[q]+(a1[q]-a0[q])*u for q in (1,2,3)];h=w*PH/PW
-        x=min(max(0,x),a.shape[1]-w);y=min(max(0,y),a.shape[0]-h)
+        x,y,w=[a0[q]+(a1[q]-a0[q])*u for q in (1,2,3)]
+        x,y,w,h=rules.fit_recording_crop(x,y,w,a.shape[1],a.shape[0],PW,PH)
         M=np.float32([[PW/w,0,-x*PW/w],[0,PH/h,-y*PH/h]])
         return cv2.warpAffine(a,M,(PW,PH),flags=cv2.INTER_AREA,borderMode=cv2.BORDER_REPLICATE)
     if ty!='anim': return panel_static(k)

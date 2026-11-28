@@ -1,0 +1,18 @@
+{
+  "id": "chapter-parallax-left",
+  "name": "右清晰动态实景 + 左压暗镂空大序号视差章节卡",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "layout_class": "非对称分屏 (50/50)",
+  "summary": "右侧 55% 保持清晰无模糊的高动态实景视频，左侧平滑渐变压暗，背景层漂移 340px 镂空视差大序号 01/02，前景左对齐排双行标题与渐变进度划线。",
+  "needs": [
+    "live_video"
+  ],
+  "dims": {
+    "1 排版与布局": "右实景 + 左镂空视差序号章节",
+    "9 动效": "slide_left + viewport-pan-scrub"
+  }
+}

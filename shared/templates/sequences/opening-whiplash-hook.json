@@ -1,0 +1,45 @@
+{
+  "id": "opening-whiplash-hook",
+  "name": "3刀动态实景快切钩子 + 无缝切入3D实盘图表",
+  "kind": "sequence",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "summary": "彻底根治开场前4秒干晾空图表的假死感：第1句钩子走 1.2~1.4s/刀动态实景快切（地标→交易员/人物→视觉隐喻动态实拍且不砸同义大字），第2句数据词发声第1帧硬切入无页眉3D实盘图表立即拉升。",
+  "transition": {
+    "type": "cut",
+    "duration": 0.0
+  },
+  "shots": [
+    {
+      "template": "raw-live-broll",
+      "dur_range": [
+        1.1,
+        1.5
+      ],
+      "role": "establishing_landmark"
+    },
+    {
+      "template": "raw-live-broll",
+      "dur_range": [
+        1.1,
+        1.5
+      ],
+      "role": "human_tension"
+    },
+    {
+      "template": "metaphor-video-clean",
+      "dur_range": [
+        1.2,
+        1.6
+      ],
+      "role": "visual_metaphor_no_big_text"
+    },
+    {
+      "template": "3d-market-sandbox",
+      "cues": "data_clause",
+      "role": "immediate_curve_draw"
+    }
+  ]
+}

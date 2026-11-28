@@ -1,0 +1,226 @@
+{
+  "schema_version": "2.0",
+  "id": "vlog",
+  "name": "ins 感 vlog 卡点剪辑",
+  "summary": "9:16 旅行/日常卡点快剪、城市电影感叙事、团建拼贴清单开场。",
+  "canvas": {
+    "aspect": "9:16",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30
+  },
+  "safe_areas": {
+    "subtitle_zone": "y:82%~92%",
+    "reserved_zones": "四角细体角标区",
+    "content_bounds": "全屏满幅"
+  },
+  "tokens": {
+    "white": "#FFFFFF",
+    "ink": "#141414",
+    "cream": "#F4EEE4",
+    "paper": "#F4EEE4",
+    "list_1": "#FF6A3D",
+    "list_2": "#7FB2FF",
+    "list_3": "#4FD15A",
+    "list_4": "#FFD23F",
+    "list_5": "#FF8FC8",
+    "list_6": "#FFA43D",
+    "list_7": "#B48CFF"
+  },
+  "fonts": {
+    "serif": [
+      "fonts/PlayfairDisplay-Regular.ttf"
+    ],
+    "serif_italic": [
+      "fonts/PlayfairDisplay-Italic.ttf"
+    ],
+    "sans_light": [
+      "/System/Library/Fonts/Avenir Next.ttc#0",
+      "/System/Library/Fonts/Helvetica.ttc#0",
+      "C:/Windows/Fonts/segoeui.ttf",
+      "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+      "fonts/SmileySans-Oblique.ttf"
+    ],
+    "subtitle": [
+      "/System/Library/Fonts/Hiragino Sans GB.ttc#2",
+      "C:/Windows/Fonts/msyhbd.ttc#0",
+      "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc#2",
+      "fonts/SmileySans-Oblique.ttf"
+    ],
+    "serif_cn": [
+      "fonts/NotoSerifSC-Light.otf",
+      "/System/Library/Fonts/Supplemental/Songti.ttc#0",
+      "C:/Windows/Fonts/simsun.ttc"
+    ],
+    "cartoon": [
+      "fonts/Chicle-Regular.ttf",
+      "/System/Library/Fonts/Supplemental/ChalkboardSE.ttc#1",
+      "/System/Library/Fonts/Supplemental/Chalkboard.ttc#0",
+      "/System/Library/Fonts/Supplemental/MarkerFelt.ttc#0",
+      "C:/Windows/Fonts/comicbd.ttf",
+      "C:/Windows/Fonts/comic.ttf",
+      "fonts/SmileySans-Oblique.ttf"
+    ]
+  },
+  "text": {
+    "title_serif": {
+      "font": "serif",
+      "size": 0.082,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": true,
+      "track": 0.01
+    },
+    "title_serif_xl": {
+      "font": "serif",
+      "size": 0.15,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": true,
+      "track": 0.06
+    },
+    "note_italic": {
+      "font": "serif_italic",
+      "size": 0.024,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": true,
+      "line_height": 1.25,
+      "align": "center"
+    },
+    "sub_italic": {
+      "font": "serif_italic",
+      "size": 0.021,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": true
+    },
+    "tag": {
+      "font": "sans_light",
+      "size": 0.017,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": true
+    },
+    "subtitle": {
+      "font": "subtitle",
+      "size": 0.032,
+      "fill": "white",
+      "stroke": 0.002,
+      "stroke_color": "ink",
+      "shadow": true
+    },
+    "city_cn": {
+      "font": "serif_cn",
+      "size": 0.036,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": true,
+      "line_height": 1.12
+    },
+    "city_en": {
+      "font": "sans_light",
+      "size": 0.0105,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": true,
+      "track": 0.35
+    },
+    "list_word": {
+      "font": "cartoon",
+      "size": 0.07,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": true,
+      "cjk_font": "subtitle"
+    },
+    "list_place": {
+      "font": "cartoon",
+      "size": 0.085,
+      "fill": "list_1",
+      "stroke": 0.003,
+      "stroke_color": "ink",
+      "shadow": true,
+      "cjk_font": "subtitle"
+    },
+    "collage_city": {
+      "font": "cartoon",
+      "size": 0.095,
+      "fill": "list_1",
+      "stroke": 0.003,
+      "shadow": true,
+      "cjk_font": "subtitle",
+      "stroke_color": "ink"
+    },
+    "card_title": {
+      "font": "cartoon",
+      "size": 0.036,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": false,
+      "track": 0.04,
+      "cjk_font": "subtitle"
+    },
+    "card_memo": {
+      "font": "subtitle",
+      "size": 0.021,
+      "fill": "white",
+      "stroke": 0,
+      "shadow": false,
+      "track": 0.1
+    }
+  },
+  "subtitle": {
+    "enabled": false,
+    "bilingual": "无口播字幕",
+    "entry_primitive": "burn-in",
+    "position": "开头不出字幕"
+  },
+  "progress_bar": {
+    "enabled": false,
+    "spec": "无"
+  },
+  "portrait_anchor": {
+    "present": false,
+    "framing": "素材内自然人物，无固定口播框",
+    "camera_rule": "复用原片手持运动"
+  },
+  "templates": {
+    "note": "这个风格开放的模板。△ 待试：du 看过真实素材的小样后转 ✓。",
+    "shots": {
+      "vlog-full-tags": "△",
+      "vlog-title": "△",
+      "vlog-title-behind": "△",
+      "vlog-inset": "△",
+      "vlog-plain": "△",
+      "vlog-city-name": "△",
+      "vlog-city-name-out": "△",
+      "vlog-collage-title": "△",
+      "vlog-collage": "△",
+      "vlog-place-list": "△",
+      "vlog-photo-inset": "△",
+      "vlog-thanks-card": "△"
+    },
+    "sequences": {
+      "opening-vlog-beat": "△",
+      "opening-vlog-behind": "△",
+      "city-cinematic": "△",
+      "collage-list": "△"
+    }
+  },
+  "rules": {
+    "max_subcut_sec": 4.0,
+    "opening_max_static_wait_sec": 2.2,
+    "require_live_video_for_entities": true,
+    "forbid_single_side_thick_border": true,
+    "forbid_centered_naked_stat": true,
+    "forbid_repeated_slide_header": true,
+    "forbid_literal_title_on_metaphor_video": true,
+    "forbidden_colors": [
+      "#FFE600"
+    ],
+    "bgm_sudden_stop_on_reversal": false
+  }
+}

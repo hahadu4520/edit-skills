@@ -1,0 +1,18 @@
+{
+  "id": "slant-triptych-relay",
+  "name": "-7° 斜切三路动态实景拼接 + 底部接力进度条",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "layout_class": "斜切分屏",
+  "summary": "三路动态实拍视频以 -7° 斜切无缝拼接铺满全屏（正中不放遮挡黑框），下三分之一放置三地时区/步骤毛玻璃胶囊与横向扫光接力线。",
+  "needs": [
+    "live_video_3x"
+  ],
+  "dims": {
+    "1 排版与布局": "斜切三联动态实景 + 底部接力轨",
+    "9 动效": "per-word-stagger + stat-bars-and-fills"
+  }
+}

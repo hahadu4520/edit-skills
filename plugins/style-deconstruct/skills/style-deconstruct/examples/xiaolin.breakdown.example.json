@@ -1,0 +1,1102 @@
+{
+  "schema_version": "1.0",
+  "style_id": "xiaolin-explainer",
+  "style_name": "知识解说·素材与图卡混合流（小Lin说）",
+  "sample_video": {
+    "path": "D:\\视频\\剪辑风格测试\\剪辑风格-小Lin说.mp4",
+    "duration_sec": 615.27,
+    "raw_resolution": [
+      224,
+      480
+    ],
+    "active_crop": [
+      0,
+      173,
+      224,
+      126
+    ],
+    "effective_aspect": "16:9",
+    "fps": 30.0
+  },
+  "global": {
+    "canvas": {
+      "aspect": "16:9",
+      "reference_resolution": [
+        1920,
+        1080
+      ],
+      "fps": 30
+    },
+    "safe_areas": {
+      "reserved_zones": "左上 x:3%–25%, y:5%–28% 预留给实拍背景角标或回挂指标小卡",
+      "subtitle_zone": "底部 y:84%–94% 水平居中单行字幕安全区",
+      "content_bounds": "MG 图卡核心内容控制在 y:12%–80% 内，不压字幕与五官"
+    },
+    "subtitle": {
+      "enabled": true,
+      "position": "底部 y≈89% 水平居中",
+      "font_desc": "微斜粗黑体",
+      "fill": "#FFFFFF",
+      "stroke": "黑色硬描边，无半透明底条",
+      "background_bar": "无",
+      "bilingual": "只中文",
+      "segmentation_rule": "单行约12–16字，跨物理 B-roll 切刀不断句",
+      "entry_primitive": "burn-in"
+    },
+    "progress_bar": {
+      "enabled": false,
+      "spec": "故事悬念型解说不露顶部进度条，改用全屏章节大标题卡分段"
+    },
+    "palette": {
+      "aroll_tone": "暗调暖黄实拍书房",
+      "graphic_bg": "#0D1326",
+      "card_surface": "#2A3042",
+      "accent_primary": "#FFE600",
+      "accent_secondary": "#5B6EF5",
+      "accent_warn": "#E53935",
+      "contrast_logic": "暖色实拍主播与冷色深海军蓝图卡形成强冷暖切换；超标/重点统一用亮黄"
+    },
+    "portrait_anchor": {
+      "present": true,
+      "framing": "固定中景，露手势，人物中心略偏右（x≈53%）避让左上小卡区",
+      "camera_rule": "全程固定 1.0x，禁止慢推慢移与跳切推脸",
+      "jumpcut_policy": "口播气口与删句切点一律用外部素材或图卡覆盖，禁止裸真人跳切"
+    },
+    "audio_rhythm": {
+      "speech_rate_cps": 6.19,
+      "cut_trigger_rule": "句中关键词发声帧立即触发切画（不等句末停顿）",
+      "bgm_strategy": "多段叙事情绪器乐铺底：人声起压低闪避，换章留1.5–4s气口推高，反转吐槽瞬间骤停静音",
+      "motion_doctrine": "严肃图卡一律用 power3.out 平滑减速并按口播逐拍揭示；仅吐槽梗与冲击数允许用 back.out(2.2)"
+    }
+  },
+  "shots": [
+    {
+      "id": "S01",
+      "t0": 0.0,
+      "t1": 6.8,
+      "strip_times": [
+        0.8,
+        2.5,
+        4.5
+      ],
+      "semantic_role": "【开场】正向印象钩子",
+      "pattern_id": "P1",
+      "verbatim_script": "曾几何时我们想到的都是阳光爱琴海，浪漫美丽的世界旅游胜地。",
+      "asset_mix": "纯外部素材",
+      "sources": {
+        "aroll": "无（仅人声旁白）",
+        "broll": [
+          "圣托里尼悬崖逆光航拍",
+          "蓝白海岸俯拍",
+          "深海海豚同游",
+          "海岛全景航拍"
+        ],
+        "mg_layer": "无"
+      },
+      "visual_flow": "4段同情绪海岛空镜连续轮播（1.4s→2.3s→1.8s→1.4s）",
+      "camera_and_transition": "首刀黑场淡入0.3s，内部全硬切；复用素材自带航拍推摇；木吉他起",
+      "mg_animations": []
+    },
+    {
+      "id": "S02",
+      "t0": 6.8,
+      "t1": 17.63,
+      "strip_times": [
+        8.0,
+        10.2,
+        12.0
+      ],
+      "semantic_role": "【开场】转折抛危机现状",
+      "pattern_id": "P2",
+      "verbatim_script": "不知道从什么时候开始，他好像就跟债务连在了一起，就感觉啊从十几年前开始，希腊债务危机、欧债危机这些词儿就在大家耳朵边上啊此消彼长，此起彼伏。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景2段（起句+收句）",
+        "broll": [
+          "主播异服惊讶反应梗片",
+          "外媒财经女主播播报",
+          "希腊官员发布会"
+        ],
+        "mg_layer": "透明叠加漫画字 Overlay"
+      },
+      "visual_flow": "主播起句(3.1s)→气口反应梗(0.6s)→句中关键词切2段新闻(3.9s)→主播收句(3.1s)",
+      "camera_and_transition": "主播固定1.0x，全硬切；梗图瞬断BGM配疑问音效",
+      "mg_animations": [
+        {
+          "target": "吐槽黄字 Whaaaat",
+          "phase": "entry",
+          "primitive": "scale_punch",
+          "rule_id": "spring-pop-entrance",
+          "trigger_cue": "9.93s 气口",
+          "recipe": "fromTo({ scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.18, ease: 'back.out(2.2)' })"
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "t0": 17.63,
+      "t1": 28.43,
+      "strip_times": [
+        19.5,
+        21.0,
+        26.0
+      ],
+      "semantic_role": "【开场】痛点共鸣+亮Slogan",
+      "pattern_id": "P3",
+      "verbatim_script": "。欧洲这件事儿吧其实也挺乱的，尤其是大家一听到什么宏观债务危机就头特大，对其中的原委呢也是一知半解。哎，别急，揭秘经济危机哪家强，小Lin就来帮帮忙。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景1段（后半6.2s）",
+        "broll": [
+          "雅典广场夜间集会俯拍",
+          "民众挥旗抗议",
+          "青年举NAI绿牌",
+          "街头挥旗仰拍"
+        ],
+        "mg_layer": "双行手写体 Slogan Overlay"
+      },
+      "visual_flow": "4段街头抗议越切越快（1.4s递减至0.9s）→切回固定主播定心",
+      "camera_and_transition": "抗议手持晃动对撞主播静止；全硬切",
+      "mg_animations": [
+        {
+          "target": "双行手写Slogan",
+          "phase": "entry",
+          "primitive": "per-word-stagger",
+          "rule_id": "dynamic-content-sequencing",
+          "trigger_cue": "24.3s 揭秘经济危机哪家强",
+          "recipe": "两行错位 fromTo({ y: 24, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power3.out', stagger: 0.18 })"
+        }
+      ]
+    },
+    {
+      "id": "S04",
+      "t0": 28.43,
+      "t1": 40.1,
+      "strip_times": [
+        31.5,
+        35.5,
+        37.8
+      ],
+      "semantic_role": "【开场】重磅亮出本期主角",
+      "pattern_id": "P4",
+      "verbatim_script": "那今天呢咱们就来啃一啃这个硬骨头。聊聊经济，聊聊欧洲中这个最能闹妖，也是头最铁的小弟希腊。。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景1段（含实时人像抠像遮挡层）",
+        "broll": [
+          "干船坞巨轮俯拍",
+          "海湾工程船横移",
+          "游艇破浪前航",
+          "游艇港池垂直俯拍"
+        ],
+        "mg_layer": "人像前后夹层巨字 + 跨3刀锁定图层"
+      },
+      "visual_flow": "港口实景铺垫(6.0s)→主播背压毛笔巨字『希腊』(2.2s)→巨字跨镜保留在2刀游艇航拍上(3.5s)",
+      "camera_and_transition": "硬切但顶层文字连续；间奏段BGM推高打重音",
+      "mg_animations": [
+        {
+          "target": "毛笔巨字『希腊』+前景GREECE",
+          "phase": "entry",
+          "primitive": "kinetic-beat-slam",
+          "rule_id": "kinetic-beat-slam",
+          "trigger_cue": "34.4s 希腊",
+          "recipe": "fromTo({ scale: 1.32, opacity: 0 }, { scale: 1, opacity: 0.55, duration: 0.22, ease: 'expo.out' })"
+        },
+        {
+          "target": "跨镜锁定标题组",
+          "phase": "hold",
+          "primitive": "fixed-anchor-cycle",
+          "rule_id": "fixed-anchor-cycle",
+          "trigger_cue": "36.6–40.1s 间奏",
+          "recipe": "顶层文字容器静止锚定，底层媒体轨道硬切轮换2段游艇航拍"
+        }
+      ]
+    },
+    {
+      "id": "S05",
+      "t0": 40.1,
+      "t1": 47.23,
+      "strip_times": [
+        41.0,
+        42.8,
+        46.0
+      ],
+      "semantic_role": "【开场】三连排比追问",
+      "pattern_id": "P2",
+      "verbatim_script": "你就说说这个希腊吧，好像欧债危机就是因为他欠钱不还的也是他在高盛的帮助下搞小动作的还是他。",
+      "asset_mix": "口播 + 外部素材",
+      "sources": {
+        "aroll": "主播中景1段（末拍收锤）",
+        "broll": [
+          "密集人群挥希腊国旗",
+          "抗议青年举绿牌近景",
+          "夕阳逆光希腊国旗"
+        ],
+        "mg_layer": "无"
+      },
+      "visual_flow": "三连排比前两拍切3刀国旗抗议实景(4.8s)→第三拍切回主播切手收尾(2.3s)",
+      "camera_and_transition": "全硬切，第三拍回真人稳重心",
+      "mg_animations": []
+    },
+    {
+      "id": "S06",
+      "t0": 47.23,
+      "t1": 53.75,
+      "strip_times": [
+        49.2,
+        51.5,
+        53.5
+      ],
+      "semantic_role": "【开场收束】抛悬念+图卡快闪剧透+片名定格",
+      "pattern_id": "P5",
+      "verbatim_script": "。今天呢咱们就来捋一捋这个希腊债务危机它到底是怎么回事，背后的原因又是什么",
+      "asset_mix": "外部素材 + MG动效",
+      "sources": {
+        "aroll": "无（仅人声旁白）",
+        "broll": [
+          "希腊政要红底挥手",
+          "欧盟债务折线底图",
+          "蓝天欧盟旗飘扬"
+        ],
+        "mg_layer": "复用后文2张图解卡 + 噪点故障层 + 片名大字"
+      },
+      "visual_flow": "政要引入→连续1.1s/张闪切后文3张核心图卡剧透→欧盟旗砸出总片名",
+      "camera_and_transition": "全硬切；句尾落音砸片名配重音收束冷开场",
+      "mg_animations": [
+        {
+          "target": "折线图右半屏雪花故障层",
+          "phase": "emphasis",
+          "primitive": "chromatic-glitch",
+          "rule_id": "chromatic-glitch",
+          "trigger_cue": "50.5s 到底是怎么回事",
+          "recipe": "clip-path: inset(0 0 0 50%) 步进叠加电视噪点纹理"
+        },
+        {
+          "target": "总片名『希腊债务危机』",
+          "phase": "entry",
+          "primitive": "slam",
+          "rule_id": "kinetic-beat-slam",
+          "trigger_cue": "53.4s 原因又是什么",
+          "recipe": "fromTo({ scale: 1.28, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.2, ease: 'power4.out' })"
+        }
+      ]
+    },
+    {
+      "id": "S07",
+      "t0": 53.75,
+      "t1": 67.83,
+      "strip_times": [
+        56.0,
+        61.0,
+        66.0
+      ],
+      "semantic_role": "【过渡】免责声明降速立信任",
+      "pattern_id": "P6",
+      "verbatim_script": "？我先声明一下，像国家经济这种事其实是非常复杂的。你从100个角度能分析出来100个观点。所以我今天讲的呢主要是从一些比较公认的，也是主流的这些问题来讲一讲 （53.77–56.66s BGM推高/音效间奏）",
+      "asset_mix": "纯口播",
+      "sources": {
+        "aroll": "主播中景连续14.1s单镜到底",
+        "broll": [],
+        "mg_layer": "无"
+      },
+      "visual_flow": "单镜纯真人连续表达，零切镜零包装做节奏呼吸阀",
+      "camera_and_transition": "固定1.0x，硬切进出",
+      "mg_animations": []
+    },
+    {
+      "id": "S08",
+      "t0": 67.83,
+      "t1": 80.13,
+      "strip_times": [
+        69.0,
+        73.5,
+        79.2
+      ],
+      "semantic_role": "【第一章】历史创伤时间线铺垫",
+      "pattern_id": "P1",
+      "verbatim_script": "。1949年啊，希腊在刚刚经历了二战的摧残后，又开始了长达6年的内战。这接近10年的战乱让这个充满神话的国家，那叫一个千疮百孔。",
+      "asset_mix": "外部素材 + MG动效",
+      "sources": {
+        "aroll": "无（仅人声旁白）",
+        "broll": [
+          "二战黑白人群",
+          "战争废墟行军",
+          "战壕士兵近景",
+          "山地冲锋",
+          "山脊奔跑",
+          "山头炮火爆炸"
+        ],
+        "mg_layer": "底部半透明黑带滚动年份尺 Overlay"
+      },
+      "visual_flow": "前3刀黑白历史影像共享底部年份尺(6.3s)→后3刀冲锋与爆炸对位『千疮百孔』(6.0s)",
+      "camera_and_transition": "首刀0.3s叠化入场配低沉弦乐，内部硬切",
+      "mg_animations": [
+        {
+          "target": "底部滚动年份刻度尺(1945→1950)",
+          "phase": "development",
+          "primitive": "viewport-pan-scrub",
+          "rule_id": "viewport-change",
+          "trigger_cue": "67.8–74.1s 1949年二战后",
+          "recipe": "外框裁切固定，内轨刻度条 to({ x: -180, duration: 5.5, ease: 'power2.inOut' })，中心年份高亮 opacity:1"
+        }
+      ]
+    },
+    {
+      "id": "S09",
+      "t0": 80.13,
+      "t1": 95.43,
+      "strip_times": [
+        84.0,
+        90.5,
+        94.0
+      ],
+      "semantic_role": "【第一章】转折引出章节标题卡",
+      "pattern_id": "P5",
+      "verbatim_script": "不过从50年代开始哈，我们强大的希腊就立马就振作了起来，开始了长达20余年的经济奇迹。greek economic miracle。你说啊当一个国家走上了正确的道路上，那真的就是干啥啥行，干啥啥成功。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景2段（引题+展开）",
+        "broll": [
+          "雅典卫城夜景航拍"
+        ],
+        "mg_layer": "章节三行大标题锁组合 Overlay"
+      },
+      "visual_flow": "主播引出概念(8.0s)→卫城夜景章节标题卡(4.6s)→切回主播展开(2.8s)",
+      "camera_and_transition": "硬切；章节卡前1.8s音乐推高留白，后2.8s J-cut人声提前进",
+      "mg_animations": [
+        {
+          "target": "章节标题『希腊经济奇迹』三行组",
+          "phase": "entry",
+          "primitive": "slide_bottom",
+          "rule_id": "waterfall-entry",
+          "trigger_cue": "88.1s 章节间奏",
+          "recipe": "fromTo({ y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.45, ease: 'power3.out', stagger: 0.08 })"
+        }
+      ]
+    },
+    {
+      "id": "S10",
+      "t0": 95.43,
+      "t1": 121.8,
+      "strip_times": [
+        97.2,
+        105.0,
+        114.0
+      ],
+      "semantic_role": "【第一章】繁荣行业列举+互动悬念",
+      "pattern_id": "P2",
+      "verbatim_script": "当时的希腊不管是工业服务业，还有进出口业，那是业业开花，就感觉闭着眼睛买彩票都能直接中100万。你就说这么丁点的国家吧，船舶业能做到全球第一啊，直到现在，希腊还拥有全球最多的商务用船说了这么多哈，你只要知道当时希腊经济发展迅猛。那20多年来平均GDP的增速能达到7.7%，全球排名第二。你知道排名第一是谁吗？日本。 （119.91–121.91s BGM推高/音效间奏）",
+      "asset_mix": "口播 + 外部素材",
+      "sources": {
+        "aroll": "主播中景3段（报数与互动提问）",
+        "broll": [
+          "汽车制造产线",
+          "海滨度假餐饮",
+          "游艇码头",
+          "巨型货轮港口×4",
+          "日本街景揭晓画面"
+        ],
+        "mg_layer": "无"
+      },
+      "visual_flow": "句中每提一个行业词即硬切对应实景，报7.7%回主播，末尾闪切答案画面",
+      "camera_and_transition": "全硬切，答案处配清脆提示音",
+      "mg_animations": []
+    },
+    {
+      "id": "S11",
+      "t0": 121.8,
+      "t1": 136.35,
+      "strip_times": [
+        124.0,
+        129.0,
+        134.0
+      ],
+      "semantic_role": "【第二章】年份尺20年快进过渡",
+      "pattern_id": "P4",
+      "verbatim_script": "凭借着这超高的增速，希腊成功跃居到了发达国家之列。好，这20年哈我们快进过去。紧接着的20年呢，希腊随着经济增速的放缓啊，这问题就一一的暴露出来。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景2段",
+        "broll": [
+          "雅典议会大厦夜景延时×2"
+        ],
+        "mg_layer": "底部滚动年份尺 Overlay"
+      },
+      "visual_flow": "主播总结→切延时夜景配底部年份尺快速滚过20年(4.0s)→切回主播引出隐患",
+      "camera_and_transition": "硬切；配快进过渡音效",
+      "mg_animations": [
+        {
+          "target": "底部年份尺快进(1955→1970)",
+          "phase": "development",
+          "primitive": "viewport-pan-scrub",
+          "rule_id": "viewport-change",
+          "trigger_cue": "127.4s 这20年我们快进过去",
+          "recipe": "内轨刻度条 to({ x: -360, duration: 3.2, ease: 'power2.inOut' })"
+        }
+      ]
+    },
+    {
+      "id": "S12",
+      "t0": 136.35,
+      "t1": 156.35,
+      "strip_times": [
+        138.0,
+        148.0,
+        153.5
+      ],
+      "semantic_role": "【第二章】首先/其次双因拆解+通胀曲线",
+      "pattern_id": "P2",
+      "verbatim_script": "首先啊他富人有钱了，偷税漏税极其严重。你虽然他船舶业排名第一，但这些富豪都想着法着把他们的公司建到海外去，那希腊政府就收不到那么多钱了。其次啊，这政府官员的贪腐也是极其严重。所以在接下来的20年里边，希腊的通货膨胀率达到了20%，而实际GDP的增速几乎为0。 （136.33–137.72s BGM推高/音效间奏）",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景1段",
+        "broll": [
+          "远洋集装箱货轮",
+          "桌下信封塞美钞特写",
+          "希腊通胀率折线底图"
+        ],
+        "mg_layer": "折线图揭示标注层"
+      },
+      "visual_flow": "『首先』切货轮+主播→『其次贪腐』切塞美钞→『所以通胀20%』切数据折线图",
+      "camera_and_transition": "逻辑连接词驱动硬切",
+      "mg_animations": [
+        {
+          "target": "通货膨胀率蓝色折线",
+          "phase": "development",
+          "primitive": "swipe-reveal",
+          "rule_id": "css-marker-patterns",
+          "trigger_cue": "151.0s 通货膨胀率达到了20%",
+          "recipe": "clip-path: inset(0 100% 0 0) -> inset(0 0 0 0), duration: 0.9s, ease: 'power3.out'"
+        }
+      ]
+    },
+    {
+      "id": "S13",
+      "t0": 156.35,
+      "t1": 166.3,
+      "strip_times": [
+        158.5,
+        163.5,
+        165.2
+      ],
+      "semantic_role": "【第二章】专业名词拆字变形+快闪蒙太奇",
+      "pattern_id": "P4",
+      "verbatim_script": "经济停滞加上高速通货膨胀，这就是传说中的滞胀。意思就是说经济非常糟糕。。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景1段（前5.1s）",
+        "broll": [
+          "80–90年代街头排队/ATM取款/抗议资料片×10"
+        ],
+        "mg_layer": "双肩拆字合成跨镜巨字 + 底部滚动年份尺"
+      },
+      "visual_flow": "主播双肩出词合成概念(5.1s)→无台词间奏以0.25s/刀极速闪切10刀萧条实景(4.9s)",
+      "camera_and_transition": "文字变形承接转场，蒙太奇段音乐鼓点推高",
+      "mg_animations": [
+        {
+          "target": "双肩词『经济停滞 / 高速通胀』",
+          "phase": "entry",
+          "primitive": "scale_punch",
+          "rule_id": "spring-pop-entrance",
+          "trigger_cue": "156.4s 经济停滞加上高速通货膨胀",
+          "recipe": "左右分弹 fromTo({ scale: 0.7, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.22, ease: 'back.out(2)' })"
+        },
+        {
+          "target": "尾字汇合为跨镜半透明巨字『滞胀』",
+          "phase": "handoff",
+          "primitive": "card-morph-anchor",
+          "rule_id": "card-morph-anchor",
+          "trigger_cue": "159.5s 传说中的滞胀",
+          "recipe": "前缀小字淡出，『滞』『胀』平移放大 scale:1.8, opacity:0.45 锁定顶栏跨10刀快闪"
+        }
+      ]
+    },
+    {
+      "id": "S14",
+      "t0": 166.3,
+      "t1": 191.0,
+      "strip_times": [
+        175.0,
+        183.5,
+        190.0
+      ],
+      "semantic_role": "【第三章】引入外部转机（欧盟与欧元）",
+      "pattern_id": "P2",
+      "verbatim_script": "背景我们就暂时说到这儿，你看这时候的希腊经济也不怎么行，那市场的信心也是极其缺乏，确实情况不容乐观。但是啊在1993年的时候，一个神奇的组织让希腊看到了转机，那就是欧盟。后来这些欧洲国家真的是越玩越嗨。在99年的时候，竟然发行了一个统一的货币，非常的酷炫。欧元。 （181.06–182.42s BGM推高/音效间奏）",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景2段（13.7s承上启下+串词）",
+        "broll": [
+          "欧盟旗帜",
+          "欧盟峰会签署",
+          "欧元硬币流水线特写"
+        ],
+        "mg_layer": "分排大字『欧 元 / Euro』Overlay"
+      },
+      "visual_flow": "长段固定主播缓口气→提『欧盟』切峰会→提『欧元』切硬币砸分排大字",
+      "camera_and_transition": "全硬切",
+      "mg_animations": [
+        {
+          "target": "左右分排大字『欧 元 / Euro』",
+          "phase": "entry",
+          "primitive": "scale_grow",
+          "rule_id": "spring-pop-entrance",
+          "trigger_cue": "189.6s 欧元",
+          "recipe": "避让中央硬币左右排布，fromTo({ scale: 0.85, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.3, ease: 'power3.out' })"
+        }
+      ]
+    },
+    {
+      "id": "S15",
+      "t0": 191.0,
+      "t1": 224.3,
+      "strip_times": [
+        193.5,
+        202.0,
+        212.0
+      ],
+      "semantic_role": "【第三章】正反意象对比讲透入欧动机",
+      "pattern_id": "P2",
+      "verbatim_script": "对希腊来说，加入欧元区，那好处可是大大的。我们从根本的逻辑上来讲啊，你想一个货币代表什么？它代表的是发行这个货币背后经济体的信用。你看当时希腊的信用，那是火烧眉毛急速恶化，它的货币德拉克玛也是高速通胀，但是整个欧元区非常的健康，没什么事对吧？加入欧元区，我就可以用欧元了，那就大大缓解了我的通货膨胀压力，而且还有一大堆自由贸易之类的好处。所以你看千载难逢的好机会啊。那你要是希腊你想不想挤进去，那肯定是想了，但是问题就来了，欧元区是个高端的组织，那不是谁想说加入就能加入的，它是有非常严格的要",
+      "asset_mix": "口播 + 外部素材",
+      "sources": {
+        "aroll": "主播中景3段",
+        "broll": [
+          "欧元硬币检阅",
+          "蓝黄气球",
+          "黑底烈焰燃烧意象",
+          "海上巨轮破浪×2",
+          "欧盟建筑"
+        ],
+        "mg_layer": "无"
+      },
+      "visual_flow": "主播剖析信用逻辑，穿插黑底大火与海上巨轮做正反视觉隐喻",
+      "camera_and_transition": "对比转折词驱动硬切",
+      "mg_animations": []
+    },
+    {
+      "id": "S16",
+      "t0": 224.3,
+      "t1": 258.25,
+      "strip_times": [
+        235.0,
+        242.0,
+        250.0
+      ],
+      "semantic_role": "【第三章】深蓝双公式卡立门槛+亮超标冲突",
+      "pattern_id": "P7",
+      "verbatim_script": "求的。就比如说首先你的政府借债不能太多，就债务比上GDP要小于60%。其次你政府赤字也不能太高，要少于GDP的3%。所以说白了就是你政府不能欠太多债，同时政府不能花太多钱，这听着也很合理哈。因为你想作为欧元区来讲，我得保证整个欧元区的稳定。你要是拉一个信用也不太好，整天花钱大手大脚，很容易就倒闭的这么个国家，很可能就波及了整个欧元区的安全和稳定。可是那时候你知道吗？希腊的债务比上GDP已经达到了100%，是远远超过60%那条线的。希腊要想加入欧元区，那是要经过一番漫长而又艰苦卓绝的改革。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景2段",
+        "broll": [
+          "欧洲街头购物实景"
+        ],
+        "mg_layer": "全屏深蓝双公式卡画布 + 主播左上回挂小卡与亮黄100%"
+      },
+      "visual_flow": "全屏深蓝双卡推演(13.8s)→购物实景+主播白话解释→主播左上挂小卡砸出100%超标数",
+      "camera_and_transition": "冷暖色板切换，硬切",
+      "mg_animations": [
+        {
+          "target": "首卡『债务/GDP < 60%』居中登场",
+          "phase": "entry",
+          "primitive": "scale_grow",
+          "rule_id": "spring-pop-entrance",
+          "trigger_cue": "225.8s 首先你的政府借债不能太多",
+          "recipe": "画布正中心 fromTo({ scale: 0.88, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.35, ease: 'power3.out' })"
+        },
+        {
+          "target": "首卡左移腾位并出右卡『赤字/GDP < 3%』",
+          "phase": "development",
+          "primitive": "nudge-curve",
+          "rule_id": "nudge-curve",
+          "trigger_cue": "230.5s 其次你政府赤字也不能太高",
+          "recipe": "首卡 to({ x: -240, duration: 0.45, ease: 'power3.inOut' })，右卡同步 slide_bottom 进场；讲单卡时非焦点卡 opacity->0.32"
+        },
+        {
+          "target": "左上回挂小卡 + 亮黄『100% 希腊』",
+          "phase": "handoff",
+          "primitive": "card-morph-anchor",
+          "rule_id": "card-morph-anchor",
+          "trigger_cue": "246.0s 达到了100%",
+          "recipe": "左卡 scale(0.42) 锚定主播左上角，下方『100%』执行 scale_punch (back.out(2.2))"
+        }
+      ]
+    },
+    {
+      "id": "S17",
+      "t0": 258.25,
+      "t1": 296.0,
+      "strip_times": [
+        264.0,
+        285.0,
+        291.0
+      ],
+      "semantic_role": "【第四章】反派高盛登场+衍生品术语去魅",
+      "pattern_id": "P5",
+      "verbatim_script": "希腊肯定是等不起，既然遇到了一个如此棘手的金融问题，希腊政府很快就想到了一个公司给钱就能办事的谁呢？那就是高盛。你说这个高盛哈真是干啥啥有？你你永远不是主角，但永远是最得力的帮凶，而且一出事儿跑的比谁都快。高盛拿了钱就来帮希腊政府出主意了，你不就想减少负债吗？那好办，你相信我们专业人士的建议啊，我可以帮你把债务给藏起来，于是他们就搞了一个畸形版的Cross-Currency Swap，就是货币掉期交易。这具体是什么啊，你也不用知道，你就知道他是个金融衍生品就行。作用呢，就是让希腊政府的债务从他的资产负债表上消失。 （266.82–269.5s BGM推高/音效间奏）",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景3段",
+        "broll": [
+          "商务顾问围坐演示报表×2",
+          "百元美钞微距镜头"
+        ],
+        "mg_layer": "全屏双语金融术语卡"
+      },
+      "visual_flow": "主播抛『高盛』留2.7s悬疑气口→立帮凶人设→顾问实景→双语术语卡→美钞微距去魅",
+      "camera_and_transition": "硬切，配悬疑间奏",
+      "mg_animations": [
+        {
+          "target": "术语卡 Cross-Currency Swap / 货币掉期交易",
+          "phase": "entry",
+          "primitive": "fade_blur",
+          "rule_id": "focus-blur-resolve",
+          "trigger_cue": "284.2s Cross-Currency Swap",
+          "recipe": "fromTo({ opacity: 0, filter: 'blur(10px)', scale: 0.95 }, { opacity: 1, filter: 'blur(0px)', scale: 1, duration: 0.35, ease: 'power2.out' })"
+        }
+      ]
+    },
+    {
+      "id": "S18",
+      "t0": 296.0,
+      "t1": 314.7,
+      "strip_times": [
+        300.0,
+        307.8,
+        311.5
+      ],
+      "semantic_role": "【第四章】量化藏债金额+个人经历彩蛋",
+      "pattern_id": "P2",
+      "verbatim_script": "当然之后该还哈肯定还是得还的，只是在账本上哎，我们看不见。而我们的配角高盛从这一单当中就狂赚了6亿美金。其实干这种事的也不止高盛一家。我的老东家JP Morgan之前也帮着意大利政府藏过债。就这样，希腊政府在高盛的帮助下，成功隐藏了28亿欧元的负债。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景2段",
+        "broll": [
+          "摩根大通总部大楼航拍",
+          "冷青色调富兰克林美钞特写×2"
+        ],
+        "mg_layer": "品牌金属字标 + 大号金额数字 Overlay"
+      },
+      "visual_flow": "主播报6亿佣金→大楼航拍叠JPMORGAN字标→冷青美钞底叠€28亿负债",
+      "camera_and_transition": "全硬切",
+      "mg_animations": [
+        {
+          "target": "JPMORGAN字标与『€28亿』大字",
+          "phase": "entry",
+          "primitive": "slide_bottom",
+          "rule_id": "waterfall-entry",
+          "trigger_cue": "307.8s JP Morgan / 311.5s 28亿欧元",
+          "recipe": "fromTo({ y: 20, opacity: 0 }, { y: 0, opacity: 1, duration: 0.3, ease: 'power3.out' })"
+        }
+      ]
+    },
+    {
+      "id": "S19",
+      "t0": 314.7,
+      "t1": 349.85,
+      "strip_times": [
+        321.5,
+        333.5,
+        346.5
+      ],
+      "semantic_role": "【第五章】蒙混入欧狂欢+德法大佬梗",
+      "pattern_id": "P2",
+      "verbatim_script": "你想他造假肯定要做全套，又找了一堆专家，把他账本上各种奇怪的账目都做掉了，各种修修剪减啊，总算是蒙混过关，达到了欧元区的入会标准。在2001年的时候成功进入欧元区。好不容易混进了这个高端名媛圈哈，那资源可是大把大把的欧洲其他这些国家是又活跃又有钱，给希腊带来了大量的贸易，经济呢也是一点一点被盘活了，更关键的是啊，希腊他可以以一个极其便宜的利率来借债，为什么呢？因为他加入了欧元区，虽然之后他借了债还是得自己还背后有德国、法国这些大佬罩着。而且欧元区对政府的要求那么严。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景4段",
+        "broll": [
+          "2001入欧庆典",
+          "欧洲商业街与海港巨轮×5",
+          "黑帮保镖罩小弟影视梗图"
+        ],
+        "mg_layer": "双卡复现 + 梗图角色头顶跟踪名牌"
+      },
+      "visual_flow": "复现准入双卡→入欧庆典→主播与繁荣贸易快切交替→黑帮保镖梗图收尾",
+      "camera_and_transition": "高频硬切，轻快得意节奏",
+      "mg_animations": [
+        {
+          "target": "保镖头顶『法国』『德国』与中间『希腊』名牌",
+          "phase": "entry",
+          "primitive": "tracking-callout",
+          "rule_id": "ai-tracking-box",
+          "trigger_cue": "345.7s 背后有德国法国这些大佬罩着",
+          "recipe": "锚定三名角色归一化坐标，scale_punch 弹出后逐帧跟随人物微移"
+        }
+      ]
+    },
+    {
+      "id": "S20",
+      "t0": 349.85,
+      "t1": 393.0,
+      "strip_times": [
+        356.0,
+        366.0,
+        384.0
+      ],
+      "semantic_role": "【第五章】利率景深倒数+白兵梗+多国债务曲线",
+      "pattern_id": "P7",
+      "verbatim_script": "肯定妥妥的没有风险啦。所以加入欧元区之后呢，希腊的借债利率就下降到了3%，跟德国法国都差不多。你想在这之前它的利率是18%呀。我们刚刚说欧元区对各国政府的发债是有一个非常强的限制。最开始呢大家也都挺守规矩的，毕竟刚成团嘛，谁也不想成为第一个破坏规矩的人。但是希腊这个刺儿头他可不管这么多，他一看我去借债这么便宜，那我大把。就加足马力，就我们之前说那个债务比上GDP的比率直接拉到110%。你看啊，这是欧盟部分国家的借债比率。我们刚刚说那两个刺头，希腊和意大利呢是高居榜首，一直都飘在百分之百之上。而且这俩刺儿头还倍儿有理，就说啊我们是逼不得已呀，再不发债，我们自己的经济就要完蛋了。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景4段",
+        "broll": [
+          "希腊海港航拍",
+          "星球大战白兵齐舞梗片",
+          "欧盟各国债务率折线底图"
+        ],
+        "mg_layer": "海港虚化18%→3%倒数大字 + 左上回挂小卡 + 多国折线高亮"
+      },
+      "visual_flow": "海港实时虚化滚数(18%→3%)→主播→白兵梗两连跳切放大→主播挂小卡→多国债务曲线→主播",
+      "camera_and_transition": "白兵梗内用跳切放大1.0x→1.2x增强喜剧感",
+      "mg_animations": [
+        {
+          "target": "海港背景实时景深虚化压暗",
+          "phase": "development",
+          "primitive": "depth-of-field-blur",
+          "rule_id": "depth-of-field-blur",
+          "trigger_cue": "354.0s 借债利率就下降到了3%",
+          "recipe": "to({ filter: 'blur(12px) brightness(0.65)', duration: 0.4, ease: 'power2.out' })"
+        },
+        {
+          "target": "利率大数字 18% -> 3% 连续滚降",
+          "phase": "development",
+          "primitive": "counting-dynamic-scale",
+          "rule_id": "counting-dynamic-scale",
+          "trigger_cue": "354.2–356.0s 下降到了3%",
+          "recipe": "tabular-nums 等宽大字，数值代理 fromTo({ val: 18 }, { val: 3, duration: 1.6, ease: 'power3.out' })"
+        }
+      ]
+    },
+    {
+      "id": "S21",
+      "t0": 393.0,
+      "t1": 414.0,
+      "strip_times": [
+        398.0,
+        405.0,
+        413.0
+      ],
+      "semantic_role": "【第六章】替观众设问排疑+核心逻辑章节卡",
+      "pattern_id": "P5",
+      "verbatim_script": "我们说到这儿啊，有小伙伴可能听着有点晕，就有疑问了。你说政府为什么要去借债，甚至是迫不得已要大量借债呢？啊，有些人说，因为政府很贪腐，他们借了钱就往自己兜里揣。这个其实希腊当时确实很贪腐，但是政府借钱不仅仅是为了贪腐借债主要其实是为了花钱。哎，它的逻辑是这样的，我们来捋一捋哈。 （412.16–414.01s 换气留白）",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景1段（12s替观众设问）",
+        "broll": [
+          "议会演讲台撒钱实景",
+          "暗调美钞散落底图"
+        ],
+        "mg_layer": "章节标题卡『财政政策逻辑』Overlay"
+      },
+      "visual_flow": "撒钱实景引入→12秒主播设问降速→暗调美钞底砸出章节标题卡",
+      "camera_and_transition": "主动踩刹车，进入硬核干货前留2s气口",
+      "mg_animations": [
+        {
+          "target": "章节标题『财政政策逻辑 / 我们来捋一捋』",
+          "phase": "entry",
+          "primitive": "slide_bottom",
+          "rule_id": "waterfall-entry",
+          "trigger_cue": "412.0s 我们来捋一捋",
+          "recipe": "fromTo({ y: 18, opacity: 0 }, { y: 0, opacity: 1, duration: 0.4, ease: 'power3.out' })"
+        }
+      ]
+    },
+    {
+      "id": "S22",
+      "t0": 414.0,
+      "t1": 455.3,
+      "strip_times": [
+        420.0,
+        436.0,
+        448.0
+      ],
+      "semantic_role": "【第六章】全屏深蓝双闭环因果推演图",
+      "pattern_id": "P7",
+      "verbatim_script": "政府花钱啊，专业名字叫财政支出，在短期内就会刺激经济，产生更多的就业机会。就业机会多了，人收入高了，那就纳更多的税，纳更多的税，政府就更有钱，更有钱就可以更加花钱去增加财政支出，所以就进入到了一个非常良性的循环。另一边呢经济更好，市场就更有信心。市场更有信心，借债就可以更便宜。政府就可以更低的利率，借债，借进来的钱就会更多，就又增加了它的财政支出，这又是一个良性循环的圈。你看一个简简单单的财政支出。一循环起来就能带来这么多的好处。就为什么说希腊宁可打破红线儿，也一定要开始借债增加支出，就是为了进入到这个良性的循环。这个就是我们今天讨论希腊债务危机的一个核心逻辑。",
+      "asset_mix": "口播 + MG动效",
+      "sources": {
+        "aroll": "主播中景2段（末尾总结10.8s）",
+        "broll": [],
+        "mg_layer": "全屏深蓝双闭环因果流程图独立 MG 画布"
+      },
+      "visual_flow": "30.5秒零切镜停在同一张深蓝画布逐句点亮左右双闭环→切回主播总结+BGM骤停",
+      "camera_and_transition": "全片最稳段落，严禁切碎；454.3s说完核心逻辑BGM骤停静音",
+      "mg_animations": [
+        {
+          "target": "右环节点与黄色连接箭头顺时针逐拍生长",
+          "phase": "development",
+          "primitive": "svg-path-draw",
+          "rule_id": "svg-path-draw",
+          "trigger_cue": "414–427s 财政支出→大众收入↑→政府收入↑",
+          "recipe": "每半句口播先画箭头 strokeDashoffset: L->0 (0.25s)，再 slide_left/bottom 显现下一节点 (power3.out)"
+        },
+        {
+          "target": "右环整体右移腾位并压暗至0.25，左环逆时针生长，最后双环全亮",
+          "phase": "development",
+          "primitive": "nudge-curve",
+          "rule_id": "nudge-curve",
+          "trigger_cue": "428.0s 另一边呢经济更好 / 440.0s 一循环起来",
+          "recipe": "图组 to({ x: 260, duration: 0.55, ease: 'power3.inOut' }) + 右环 opacity->0.25；左环点亮后 440s 双环同回 opacity:1.0"
+        }
+      ]
+    },
+    {
+      "id": "S23",
+      "t0": 455.3,
+      "t1": 482.5,
+      "strip_times": [
+        462.0,
+        470.0,
+        476.0
+      ],
+      "semantic_role": "【第七章】暴风雨前的虚假繁荣",
+      "pattern_id": "P2",
+      "verbatim_script": "不过那时候啊希腊虽然不听话，指标也不达标，但是整个欧洲的经济发展的都很好。所以大家也都和和气气的。你说希腊你爱借钱就借吧，你要办什么04年雅典奥运会你就办吧，只要经济好，只要市场信心强，你别说债务GDP比60%，你就600%、6000%，其实都不叫事儿。因为你可以不断的靠着这个信用去借新债还旧债，一直不断的滚下去。所以你看金融说到底玩的是不是就是一个信用。",
+      "asset_mix": "口播 + 外部素材",
+      "sources": {
+        "aroll": "主播中景2段",
+        "broll": [
+          "欧盟圆桌谈笑风生",
+          "2004雅典奥运圣火点燃×2"
+        ],
+        "mg_layer": "无"
+      },
+      "visual_flow": "主播与欧盟谈笑/奥运圣火交替→主播点破『金融玩的就是信用』→尾端3.8s低沉气口",
+      "camera_and_transition": "硬切；句尾音乐转暗铺垫2008黑天鹅",
+      "mg_animations": []
+    },
+    {
+      "id": "S24",
+      "t0": 482.5,
+      "t1": 526.85,
+      "strip_times": [
+        485.0,
+        505.0,
+        525.5
+      ],
+      "semantic_role": "【第七章】2008次贷危机三连暴击+裸泳梗",
+      "pattern_id": "P2",
+      "verbatim_script": "但是直到2008年的时候，次贷危机爆发，百年难得一遇的经济危机就让希腊给赶上了，全球资产都进入到了避险模式。这时候的希腊首先借不着钱，因为整个信用缩紧呀，投资人手里钱又少了，谁没事去买什么希腊国债，其次还赚不到钱。你想希腊的经济是非常依赖海运，还有旅游业的那整个经济爆发了，谁没事出去旅游，对吧？那希腊的经济就非常受到打击，而且还有更惨的希腊之前不是跟德法这些国家借债吗？他放了抵押物都是美国的次级债券，那次债危机，这些债券跌的连裤衩都快没了，那就被迫还得增加其他的抵押物。那希腊的国库瞬间就被掏空了，这就应了巴菲特老爷子之前说过一句话哈，只有当潮水退去的时候，你才知道谁在裸泳。。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播中景3段（剖析三重打击）",
+        "broll": [
+          "2008华尔街恐慌新闻",
+          "港口货轮停摆×2",
+          "海滩小黄人裸泳梗图"
+        ],
+        "mg_layer": "底部2008年份刻度尺 Overlay"
+      },
+      "visual_flow": "华尔街危机配2008时间尺→主播拆三重暴击穿插停摆港口→海滩小黄人梗图收句",
+      "camera_and_transition": "紧迫弦乐铺底，结尾搞笑画面缓冲沉重感",
+      "mg_animations": [
+        {
+          "target": "底部年份尺滑入定格 2008",
+          "phase": "entry",
+          "primitive": "viewport-pan-scrub",
+          "rule_id": "viewport-change",
+          "trigger_cue": "482.8s 直到2008年次贷危机爆发",
+          "recipe": "刻度条平移聚焦高亮 2008 (duration: 0.6s, ease: 'power3.out')"
+        }
+      ]
+    },
+    {
+      "id": "S25",
+      "t0": 526.85,
+      "t1": 552.8,
+      "strip_times": [
+        533.0,
+        545.0,
+        552.0
+      ],
+      "semantic_role": "【高潮】规则回挂+左下小窗三段涨柱打脸+WHAT梗",
+      "pattern_id": "P7",
+      "verbatim_script": "我们刚刚不是说嘛？欧元区它还有一个指标，就是这个政府的赤字率不能高于3%。意思就是说这个政府一年的净支出应该低于它GDP的3%。可是2009年的时候，希腊的这个数字达到了6.7%，已经高出那个红线一倍还。哎，不对啊，这6点7还是他自己说的。后来一调查发现是12.7%。哎，又不对了。之后审计又去查了他们的账不是12.7%是15.4。What。",
+      "asset_mix": "口播 + 外部素材 + MG动效",
+      "sources": {
+        "aroll": "主播全屏中景1段 + 左下圆角竖框同步小窗1段",
+        "broll": [
+          "主播波点衫错愕表情包梗片"
+        ],
+        "mg_layer": "双卡复现 + 左上锚定小卡 + 右侧阶梯涨柱图 + 漫画大字"
+      },
+      "visual_flow": "全屏双卡(2.9s)→主播+左上赤字小卡(6.4s)→左下主播圆角窗+右侧黄柱两次蹿顶(15.1s)→切WHAT梗(1.1s)",
+      "camera_and_transition": "全片情绪最高潮；WHAT瞬间BGM骤停+吐槽音效",
+      "mg_animations": [
+        {
+          "target": "左上『赤字/GDP<3%』锚定小卡与红虚线安全线",
+          "phase": "handoff",
+          "primitive": "card-morph-anchor",
+          "rule_id": "card-morph-anchor",
+          "trigger_cue": "530.2s–551.6s",
+          "recipe": "右卡 scale(0.42) 跨两镜固定左上角；红虚线安全线执行 svg-path-draw 横向绘出"
+        },
+        {
+          "target": "希腊亮黄柱 0 -> 6.7% -> 12.7% 二段阶梯蹿顶",
+          "phase": "development",
+          "primitive": "stat-bars-and-fills",
+          "rule_id": "stat-bars-and-fills",
+          "trigger_cue": "539.5s 6.7% / 544.5s 12.7%",
+          "recipe": "transformOrigin:'bottom center'，一段 scaleY:0->0.44 (power3.out)，二段 scaleY:0.44->0.96 冲顶 (power4.out)，读数用 in-place-token-cycle 同步跳变"
+        },
+        {
+          "target": "破框梗图倾斜黄字 WHAT??!!",
+          "phase": "emphasis",
+          "primitive": "scale_punch",
+          "rule_id": "spring-pop-entrance",
+          "trigger_cue": "551.6s 是15.4%！What?!",
+          "recipe": "fromTo({ scale: 0.55, rotation: -8, opacity: 0 }, { scale: 1, rotation: -8, opacity: 1, duration: 0.18, ease: 'back.out(2.4)' })"
+        }
+      ]
+    },
+    {
+      "id": "S26",
+      "t0": 552.8,
+      "t1": 575.6,
+      "strip_times": [
+        555.0,
+        562.0,
+        574.0
+      ],
+      "semantic_role": "【结局】丑闻爆出+垃圾债视觉锤",
+      "pattern_id": "P2",
+      "verbatim_script": "就这么查着查着，之前，他跟高盛那些见不得人的事儿也被接二连三的爆出来了。那你看希腊对吧？你经济发展不好也就罢了，你还骗人，就像一个学生成绩不好也就算了，你人品还不行，那市场当然会给他相应的惩罚。那之前我们说他发债都是跟法国德国一样，A级债券3%的利率。现在直接就给你降成垃圾债，成了垃圾。嗯。",
+      "asset_mix": "口播 + 外部素材",
+      "sources": {
+        "aroll": "主播中景2段",
+        "broll": [
+          "女白领翻查账本",
+          "桌下黑手秘密握手",
+          "手提箱美钞特写",
+          "校园画面",
+          "推土机倾倒巨型垃圾山×2"
+        ],
+        "mg_layer": "无"
+      },
+      "visual_flow": "查账+黑手+现金箱3连硬切→主播『差生骗人』类比→垃圾山倾倒对位『成了垃圾』",
+      "camera_and_transition": "全硬切，尾音视觉锤",
+      "mg_animations": []
+    },
+    {
+      "id": "S27",
+      "t0": 575.6,
+      "t1": 615.27,
+      "strip_times": [
+        582.0,
+        599.5,
+        613.5
+      ],
+      "semantic_role": "【尾声】货币权丧失死局+十年博弈下集悬念",
+      "pattern_id": "P2",
+      "verbatim_script": "其实吧正常情况下，一个国家难免会碰到像经济衰退、信用萎靡这种情况。但一般来讲，如果他的货币是可以自己控制的那我完全可以通过增发货币来刺激经济。虽然说有通胀的风险，但是一般来讲是可以解这个燃眉之急的，但是希腊这回的境况就完全不一样了。之前的死乞败咧非要加进欧元区。结果好处是占尽了，得，那货币被控制了，就印不印钱，不是我自己说了算，那是欧元区说了算。所以这么一下来，得，你看钱也印不了，债也借不着，那只能坐那干着急。好，现在有趣的地方就来了哈，希腊和欧元区就会经历一个长达将近十年之久的博弈。 （611.48–615.27s BGM推高/音效间奏）",
+      "asset_mix": "口播 + 外部素材",
+      "sources": {
+        "aroll": "主播中景2段",
+        "broll": [
+          "高速印钞机多角度连切×5",
+          "男子被胶带封嘴捆手梗图",
+          "欧元区圆桌谈判实景",
+          "片尾2s搞笑街头彩蛋"
+        ],
+        "mg_layer": "无"
+      },
+      "visual_flow": "印钞机5连切讲正常自救→封嘴捆手梗外化丧失货币权→主播抛十年博弈下集钩子→谈判实景收片",
+      "camera_and_transition": "悬念感配乐渐强导流下集",
+      "mg_animations": []
+    }
+  ],
+  "patterns": [
+    {
+      "id": "P1",
+      "name": "纯素材情绪/背景轮播",
+      "shot_ids": [
+        "S01",
+        "S08"
+      ],
+      "visual_formula": "同主题空镜×4–6刀连续硬切（1.5–2.2s/刀），可选挂底部滚动年份尺",
+      "semantic_trigger": "开场立大众印象钩子，或交代时代/行业宏观背景",
+      "fallback_when_no_broll": "用 3–4 张 AI 生成主题插画做轻微 scale 1.0->1.06 缓推轮播，或用深蓝底关键词时间线卡替代"
+    },
+    {
+      "id": "P2",
+      "name": "主播夹心穿插流（主力叙事）",
+      "shot_ids": [
+        "S02",
+        "S05",
+        "S10",
+        "S12",
+        "S14",
+        "S15",
+        "S18",
+        "S19",
+        "S23",
+        "S24",
+        "S26",
+        "S27"
+      ],
+      "visual_formula": "主播起句 → 句中关键词硬切实景/新闻/梗图×1–5刀 → 主播收句（盖住全部口播气口）",
+      "semantic_trigger": "陈述事实、正反对比、排比追问、案例故事展开",
+      "fallback_when_no_broll": "句中关键词不在实景上切，改为在主播左/右肩弹出关键词标签卡或网页/研报局部截图高亮"
+    },
+    {
+      "id": "P3",
+      "name": "痛点快切接主播 Slogan 定心",
+      "shot_ids": [
+        "S03"
+      ],
+      "visual_formula": "混乱/焦虑实景越切越短（3–4刀）→ 硬切回静止主播 + 错位弹出双行个人口号花字",
+      "semantic_trigger": "点出观众头大/行业乱象后，博主亮身份兜底",
+      "fallback_when_no_broll": "用多张痛点问题气泡在深色底快速叠满（overwhelm），再切回主播弹 Slogan"
+    },
+    {
+      "id": "P4",
+      "name": "跨镜锁定图层蒙太奇",
+      "shot_ids": [
+        "S04",
+        "S11",
+        "S13"
+      ],
+      "visual_formula": "顶层巨字或底部年份尺锚定不动（fixed-anchor-cycle），底层连续切换多刀实景并推高配乐",
+      "semantic_trigger": "首次重磅亮出主角名、时间快进过渡、核心病症定性总结",
+      "fallback_when_no_broll": "底层改用深蓝网格背景上的数据曲线/报纸标题快速闪切，顶层保留半透明巨字与滚动年份尺"
+    },
+    {
+      "id": "P5",
+      "name": "干货剧透闪切与章节大标题卡",
+      "shot_ids": [
+        "S06",
+        "S09",
+        "S17",
+        "S21"
+      ],
+      "visual_formula": "（开场可先1s/张闪切后文核心图卡）→ 压暗底图居中弹出章节/术语主副标题 + 1.8s音乐留白接 J-cut",
+      "semantic_trigger": "冷开场收束定总片名、新章节开启、首次抛出高门槛专业术语",
+      "fallback_when_no_broll": "直接用深海军蓝几何纹理底 + 居中粗黑主副标题（纯代码零素材生成）"
+    },
+    {
+      "id": "P6",
+      "name": "纯主播降速呼吸长镜",
+      "shot_ids": [
+        "S07"
+      ],
+      "visual_formula": "12–15秒单镜到底纯真人1.0x固定机位，零B-roll零花字",
+      "semantic_trigger": "高频快切后的免责声明、真诚表态、核心过渡设问",
+      "fallback_when_no_broll": "本身即零外部素材，直接使用用户口播原片"
+    },
+    {
+      "id": "P7",
+      "name": "深蓝机制图解与左下小窗涨柱连招",
+      "shot_ids": [
+        "S16",
+        "S20",
+        "S22",
+        "S25"
+      ],
+      "visual_formula": "①全屏深蓝图卡按VO逐节点生长(nudge-curve腾位+非焦点压暗) → ②回主播左上锚定小卡 → ③左下主播圆角窗+右侧图表多段蹿顶 → ④破框吐槽梗+BGM骤停",
+      "semantic_trigger": "拆解硬核规则门槛、多步因果闭环、预期违背的数据打脸高潮",
+      "fallback_when_no_broll": "①②③全由代码画布 + 用户口播小窗生成；④吐槽梗可用主播原片定格放大+漫画字 WHAT??!! 替代外部影视梗"
+    }
+  ]
+}

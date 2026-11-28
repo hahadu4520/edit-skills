@@ -1,0 +1,19 @@
+{
+  "id": "breadth-matrix-100",
+  "name": "10×10 百格动态染色占比矩阵 + 副图卡",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "layout_class": "非对称分屏 (40/60)",
+  "summary": "专治『超4800只下跌 / 占比90%』类抽象比例数据：左侧 10×10 百格矩阵随滚数瞬间波浪翻红/翻绿直观展示压倒性比例，右侧叠读数胶囊与副指数分时卡。",
+  "needs": [
+    "live_video",
+    "ratio_stat"
+  ],
+  "dims": {
+    "1 排版与布局": "左百格矩阵 + 右上下双卡",
+    "9 动效": "counting-dynamic-scale + per-word-stagger"
+  }
+}

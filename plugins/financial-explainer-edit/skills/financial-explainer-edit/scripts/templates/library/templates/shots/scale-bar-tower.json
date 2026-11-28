@@ -1,0 +1,19 @@
+{
+  "id": "scale-bar-tower",
+  "name": "左动态实景窗 + 右历代标杆悬殊柱体对比",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "layout_class": "非对称分屏 (35/65)",
+  "summary": "替代裸报巨额数字（如募资超1000亿美元）：左侧露出点钞/交易动态实景与结论胶囊，右侧瓷白板并列 3 根历史标杆矮柱衬托第 4 根拔地而起的绯红主角巨柱。",
+  "needs": [
+    "live_video",
+    "benchmark_bars"
+  ],
+  "dims": {
+    "1 排版与布局": "左实景 + 右四柱悬殊对比",
+    "9 动效": "stat-bars-and-fills + counting-dynamic-scale"
+  }
+}

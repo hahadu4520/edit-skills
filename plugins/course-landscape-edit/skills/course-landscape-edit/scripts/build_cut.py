@@ -1,4 +1,9 @@
-import json,subprocess,os
+"""Replay the archived episode-one cut. This is not the new-course renderer."""
+import json,subprocess,os,sys
+
+if __name__ != "__main__" or sys.argv[1:] != ["--replay-episode-1"]:
+    raise SystemExit("这是第 1 集的归档粗剪。新课程直接使用 src.mp4；归档重现需要 --replay-episode-1。")
+
 K=[(0,373.20),(378.87,379.415),(384.585,388.33),(399.50,536.1)]
 def m(t):
     acc=0

@@ -1,0 +1,19 @@
+{
+  "id": "3d-market-sandbox",
+  "name": "无页眉浅色瓷白 3D 实盘沙盘",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "16:9"
+  ],
+  "layout_class": "全屏内容",
+  "summary": "冷铂演播室经纬底 + 18px圆角等宽细边瓷白沙盘，支持早盘冲高游标、拐点红圈预警（配合BGM骤停）与跳水染色区，无固定PPT页眉。",
+  "needs": [
+    "market_series"
+  ],
+  "dims": {
+    "1 排版与布局": "无页眉 3D 实盘沙盘",
+    "4 运镜": "斜侧沙盘推拉 (全片限用≤2次)",
+    "9 动效": "chart-scrub-readout"
+  }
+}

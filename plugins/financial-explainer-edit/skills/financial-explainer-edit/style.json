@@ -1,0 +1,108 @@
+{
+  "schema_version": "2.0",
+  "id": "financial-explainer",
+  "name": "深度商业财经解说（浅色冷铂+动态实景混剪）",
+  "summary": "结合小Lin说高密度实体混剪与彭博级浅色冷铂 3D 实盘沙盘：平均 2.5~4.5s/刀，实物槽位全用 30fps 动态视频，严禁单侧粗边框、固定页眉套娃与正中明黄裸数字。",
+  "canvas": {
+    "aspect": "16:9",
+    "resolution": [
+      1920,
+      1080
+    ],
+    "fps": 30
+  },
+  "safe_areas": {
+    "subtitle_zone": "底部 y:84%~95% 居中单行描边字幕",
+    "reserved_zones": "左上 60,48 圆角毛玻璃胶囊角标与回挂锚定小卡区",
+    "content_bounds": "主视觉内容控制于 y:8%~82% 内"
+  },
+  "tokens": {
+    "studio_bg_top": "#EDF1F7",
+    "studio_bg_bot": "#D3DCE8",
+    "porcelain_surface": "#FAFBFD",
+    "glass_dark": "rgba(15, 23, 42, 0.76)",
+    "border_hairline": "#D5DCE6",
+    "ink_primary": "#0F172A",
+    "ink_muted": "#64748B",
+    "bull_green": "#10B981",
+    "bear_red": "#DC2626",
+    "info_blue": "#2563EB"
+  },
+  "fonts": {
+    "display": [
+      "fonts/SourceHanSansSC-Heavy.otf"
+    ],
+    "subtitle": [
+      "fonts/SmileySans-Oblique.ttf"
+    ],
+    "num": [
+      "fonts/Inter-SemiBold.otf",
+      "fonts/SourceHanSansSC-Heavy.otf"
+    ]
+  },
+  "text": {
+    "subtitle": {
+      "font": "subtitle",
+      "size": 0.048,
+      "fill": "porcelain_surface",
+      "stroke": 0.008,
+      "stroke_color": "ink_primary",
+      "shadow": true
+    },
+    "title": {
+      "font": "display",
+      "size": 0.068,
+      "fill": "porcelain_surface",
+      "stroke": 0,
+      "shadow": true
+    }
+  },
+  "subtitle": {
+    "enabled": true,
+    "bilingual": "只中文",
+    "entry_primitive": "burn-in",
+    "max_chars_per_line": 24,
+    "position": "底部 bottom:42px 得意黑 52px 白字深墨描边"
+  },
+  "progress_bar": {
+    "enabled": false,
+    "spec": "无顶部进度条，由 chapter-parallax-left 镂空视差章节镜承担换章"
+  },
+  "portrait_anchor": {
+    "present": false,
+    "framing": "无人像（或可选接入真人中景穿插）",
+    "camera_rule": "3D空间机位6种轮换，斜侧沙盘全片≤2次"
+  },
+  "templates": {
+    "note": "全部经《华尔街高开蹦极》V4 实测转正",
+    "sequences": {
+      "opening-whiplash-hook": "✓"
+    },
+    "shots": {
+      "3d-market-sandbox": "✓",
+      "stat-scale-plus-gauge": "✓",
+      "slant-triptych-relay": "✓",
+      "live-broll-3dslab-anchor": "✓",
+      "breadth-matrix-100": "✓",
+      "slant-dual-hypothesis": "✓",
+      "chapter-parallax-left": "✓",
+      "doc-cutout-highlighter": "✓",
+      "scale-bar-tower": "✓"
+    }
+  },
+  "rules": {
+    "max_subcut_sec": 5.5,
+    "opening_max_static_wait_sec": 0.5,
+    "require_live_video_for_entities": true,
+    "max_angled_3d_sandbox_shots": 2,
+    "forbid_adjacent_same_camera_preset": true,
+    "forbid_single_side_thick_border": true,
+    "forbid_centered_naked_stat": true,
+    "forbid_repeated_slide_header": true,
+    "forbid_literal_title_on_metaphor_video": true,
+    "forbidden_colors": [
+      "#FFE600"
+    ],
+    "bgm_sudden_stop_on_reversal": true
+  }
+}
