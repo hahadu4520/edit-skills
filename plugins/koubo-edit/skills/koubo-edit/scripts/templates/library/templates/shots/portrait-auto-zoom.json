@@ -1,0 +1,26 @@
+{
+  "id": "portrait-auto-zoom",
+  "name": "模拟双机位推拉（Auto Zoom）",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "3:4",
+    "9:16",
+    "16:9"
+  ],
+  "layout_class": "单机位人像动态推拉",
+  "summary": "保留完整口播原声（不做自动去气口），在重点句与转折句处使用亚像素仿射缓动平滑推近至 1.24x~1.28x 中近景特写，再平滑拉回全景，打破单机位口播呆板感。",
+  "needs": [
+    "talking_head_video"
+  ],
+  "params": {
+    "zoom_range": [1.0, 1.28],
+    "center_y_ratio": 0.4,
+    "easing": "ease_in_out_cubic",
+    "remove_silence": false
+  },
+  "dims": {
+    "1 排版与布局": "单人像中景 ↔ 中近景特写交替",
+    "9 动效": "subpixel-affine-zoom (ease_in_out_cubic)"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "id": "portrait-bg-swap",
+  "name": "人像抠像 + 高级背景替换（暗调渐变 / 浅景深实景）",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "3:4",
+    "9:16",
+    "16:9"
+  ],
+  "layout_class": "人像前景 + 替换背景",
+  "summary": "仅在选用本模板时按需执行 512x672 运动感知人像抠像（静止发丝平滑防闪烁、快速手部保留单帧锐利），支持两种高级背景：方案B（暗调科技渐变）与方案C（f/1.4 浅景深极简工作室实景 + 1.00->1.035x 微视差推镜）。实拍建议：60fps 减少手部运动模糊、移走露出的椅背。",
+  "needs": [
+    "talking_head_video",
+    "on_demand_portrait_matte",
+    "studio_bg_image_optional"
+  ],
+  "params": {
+    "bg_modes": ["dark_studio_gradient", "shallow_dof_studio_photo"],
+    "matte_resolution": [512, 672],
+    "motion_aware_smoothing": true,
+    "bg_parallax_zoom": 1.035
+  },
+  "dims": {
+    "1 排版与布局": "前景人像 + 高级实景/暗调背景",
+    "9 动效": "subtle-bg-parallax-push"
+  }
+}

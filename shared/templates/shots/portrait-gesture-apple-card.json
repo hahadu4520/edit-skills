@@ -1,0 +1,29 @@
+{
+  "id": "portrait-gesture-apple-card",
+  "name": "手势触发弹窗（原背景 + Apple 浅色磨砂玻璃卡片）",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "3:4",
+    "9:16",
+    "16:9"
+  ],
+  "layout_class": "人像原景 + Apple 风格悬浮交互卡",
+  "summary": "保留清晰原视频背景（不做虚化），在主播抬手/指点瞬间弹性弹出 Apple / visionOS 风格浅色磨砂玻璃卡片（四边 1px 高光细描边、iOS 圆角实色纯白极简图标、柔和环境投影、极简细指示线），严格去 AI 味（无暗黑霓虹、无单侧粗色条），并混入清脆玻璃弹窗轻音效。",
+  "needs": [
+    "talking_head_video",
+    "gesture_timestamps"
+  ],
+  "params": {
+    "keep_original_sharp_bg": true,
+    "card_style": "apple_light_frosted_glass",
+    "border_px": 1,
+    "forbid_single_side_thick_border": true,
+    "entry_easing": "ease_out_back",
+    "sfx": "soft_glass_pop"
+  },
+  "dims": {
+    "1 排版与布局": "清晰原景 + 双侧 Apple 浅色玻璃卡片",
+    "9 动效": "spring-pop-in + gentle-bob + pop-sfx"
+  }
+}

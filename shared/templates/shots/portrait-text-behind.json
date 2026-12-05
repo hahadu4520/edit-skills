@@ -1,0 +1,31 @@
+{
+  "id": "portrait-text-behind",
+  "name": "人物背后大字（原背景 + 得意黑纯白描边）",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "3:4",
+    "9:16",
+    "16:9"
+  ],
+  "layout_class": "三层夹心人像文字（原背景/大字/人像）",
+  "summary": "保留清晰原视频背景（不做虚化），使用得意黑（SmileySans-Oblique）搭配深炭黑填充 + 纯白描边（严禁加投影以免与真实背景冲突），0.25s 干脆淡入后完全稳固静止在人物头顶与发丝后方，不做上下晃动。",
+  "needs": [
+    "talking_head_video",
+    "on_demand_portrait_matte"
+  ],
+  "params": {
+    "keep_original_sharp_bg": true,
+    "font": "fonts/SmileySans-Oblique.ttf",
+    "fill": "#18181B",
+    "stroke_width": 7,
+    "stroke_color": "#FFFFFF",
+    "shadow": false,
+    "floating_wobble": false,
+    "fade_in_sec": 0.25
+  },
+  "dims": {
+    "1 排版与布局": "三层夹心（清晰原景 / 背后大字 / 抠像人像）",
+    "9 动效": "crisp-fade-in + rock-solid-static"
+  }
+}

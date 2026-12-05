@@ -143,7 +143,12 @@
       "slant-split": "△",
       "blur-pip": "△",
       "cinema-band": "△",
-      "dashed-cutout": "△"
+      "dashed-cutout": "△",
+      "portrait-auto-zoom": "✓",
+      "portrait-bg-swap": "✓",
+      "portrait-text-behind": "✓",
+      "portrait-gesture-apple-card": "✓",
+      "portrait-orbit-covers-3d": "✓"
     },
     "sequences": {
       "opening-sticker": "△",

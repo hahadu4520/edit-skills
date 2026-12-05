@@ -1,0 +1,31 @@
+{
+  "id": "portrait-orbit-covers-3d",
+  "name": "肩部大椭圆 3D 杂志/电影封面环绕（前后真遮挡）",
+  "kind": "shot",
+  "status": "✓",
+  "aspect": [
+    "3:4",
+    "9:16",
+    "16:9"
+  ],
+  "layout_class": "人像原景 + 肩部 3D 空间环绕轨道",
+  "summary": "保留清晰原视频背景（不做虚化），用 5 张高审美电影海报或高端杂志封面替代单调 UI 弹窗，沿围绕人物双肩的大椭圆行星轨道（完全避开人脸区域）连续 3D 旋转，带透视偏转、近大远小缩放与前后真实遮挡（后半圈从肩颈/发丝后穿过，前半圈从胸前掠过）。",
+  "needs": [
+    "talking_head_video",
+    "on_demand_portrait_matte",
+    "editorial_or_film_covers_5"
+  ],
+  "params": {
+    "keep_original_sharp_bg": true,
+    "orbit_center_y_ratio": 0.7,
+    "orbit_rx_ratio": 0.43,
+    "orbit_ry_ratio": 0.115,
+    "avoid_face_zone": true,
+    "card_content_type": "magazine_and_film_covers",
+    "angular_speed_deg_per_sec": 52.0
+  },
+  "dims": {
+    "1 排版与布局": "清晰原景 + 围绕双肩 3D 封面行星环",
+    "9 动效": "continuous-3d-orbit + z-sort-occlusion + perspective-warp"
+  }
+}

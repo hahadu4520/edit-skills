@@ -87,7 +87,12 @@
       "slant-dual-hypothesis": "✓",
       "chapter-parallax-left": "✓",
       "doc-cutout-highlighter": "✓",
-      "scale-bar-tower": "✓"
+      "scale-bar-tower": "✓",
+      "portrait-auto-zoom": "✓",
+      "portrait-bg-swap": "✓",
+      "portrait-text-behind": "✓",
+      "portrait-gesture-apple-card": "✓",
+      "portrait-orbit-covers-3d": "✓"
     }
   },
   "rules": {

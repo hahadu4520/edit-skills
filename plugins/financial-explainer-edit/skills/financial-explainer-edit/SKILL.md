@@ -30,7 +30,13 @@ description: 「深度商业/财经解说剪辑」（小Lin说 × Bloomberg 浅�
      **必须用读图工具打开 `<workdir>/broll_inspect/broll_sheet.jpg` 逐个肉眼确认：① 画面内容准确对题；② `0.25s → 2.0s` 前后帧确有真实运动。**
 
 ### 阶段 2：实渲关键帧 → 过五道代码门禁 → 导出标准两层分镜表（交用户确认）
-1. 完善 `<workdir>/plan.json`，选用 [style.json](style.json) 开放的 9 个非对称模板（如 `stat-scale-plus-gauge`、`breadth-matrix-100`、`slant-dual-hypothesis`、`chapter-parallax-left`、`doc-cutout-highlighter`、`scale-bar-tower`），并先把每镜关键帧渲染至 `<workdir>/keyframes/`。
+1. 完善 `<workdir>/plan.json`，选用 [style.json](style.json) 开放的非对称财经模板（如 `stat-scale-plus-gauge`、`breadth-matrix-100`、`slant-dual-hypothesis`、`chapter-parallax-left`、`doc-cutout-highlighter`、`scale-bar-tower`），以及**5 个标准口播精剪模板**（按需选用，**不设全局抠像预处理**，仅在用到人像前后遮挡/换景的镜头内按需执行抠像）：
+   - `portrait-auto-zoom`：模拟双机位推拉（保留完整原声，平滑 1.0x ↔ 1.28x 推拉）
+   - `portrait-bg-swap`：人像抠像换景（暗调渐变 / f/1.4 浅景深实景工作室 + 微视差）
+   - `portrait-text-behind`：人物背后大字（清晰原背景 + 得意黑纯白描边 + 零阴影 + 稳固静止不晃动）
+   - `portrait-gesture-apple-card`：手势触发弹窗（清晰原背景 + Apple 浅色磨砂玻璃卡片 + iOS 圆角图标 + 弹窗轻音效）
+   - `portrait-orbit-covers-3d`：肩部大椭圆 3D 杂志/电影封面环绕（清晰原背景 + 避开人脸围绕双肩旋转 + 前后真遮挡）
+   先把每镜关键帧渲染至 `<workdir>/keyframes/` 供确认。
 2. **强制过代码铁闸并导出标准分镜表（严禁手敲 Markdown 表格！）**：
    ```bash
    python <SKILL>/scripts/plan/plan.py validate <workdir>/plan.json --workdir <workdir> --markup <渲染脚本.js>
