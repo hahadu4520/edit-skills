@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L2 积木真像素复刻 · metric_ticket_shift（指标/工单状态跳变警示卡）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0c101d; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", sans-serif; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #controls {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50;
+      display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.14); font-size: 12px; white-space: nowrap;
+    }
+    body.in-iframe #controls { display: none; }
+    #controls button {
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #e2e8f0;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer; font-size: 12px;
+    }
+    #controls button.active { background: #38d9c0; color: #09111a; border-color: #38d9c0; font-weight: 700; }
+    #controls input[type=range] { width: 120px; accent-color: #38d9c0; }
+    #controls .sep { width: 1px; height: 16px; background: rgba(255,255,255,0.14); }
+    #timeLabel { font-family: ui-monospace, monospace; min-width: 72px; text-align: right; color: #94a3b8; }
+    #stageWrap { width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); display: flex; align-items: center; justify-content: center; }
+    canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <button id="playBtn">暂停</button>
+    <input id="scrubber" type="range" min="0" max="6" step="0.01" value="0" />
+    <span id="timeLabel">0.00 / 6.00s</span>
+    <span class="sep"></span>
+    <button class="skin-btn active" data-skin="pixel_dark">真·复古像素</button>
+    <button class="skin-btn" data-skin="newcut_editorial">NewCut 浅色</button>
+    <button class="skin-btn" data-skin="dark_launch">商业暗黑</button>
+    <span class="sep"></span>
+    <button class="copy-btn active" data-copy="orig">原片：打印工单</button>
+    <button class="copy-btn" data-copy="saas">口播：API 账单</button>
+  </div>
+
+  <div id="stageWrap">
+    <canvas id="stage" width="960" height="540"></canvas>
+  </div>
+
+  <script>
+    if (window.self !== window.top) document.body.classList.add('in-iframe');
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const W = 960, H = 540, DURATION = 6.0;
+
+    const SKINS = {
+      pixel_dark: {
+        pixel: true,
+        bgTop: '#14192b', bgBot: '#1d2740',
+        cardBg: '#121b2d', cardStripe: '#162238',
+        boxBg: '#0e1624', boxHi: '#1c2c45',
+        calm: '#38d9c0', calmHi: '#99f6e4', calmDark: '#0f766e',
+        alert: '#ff5a6e', alertHi: '#fda4af', alertDark: '#9f1239',
+        text: '#f1f5f9', mute: '#8ca0bd',
+        font: '"Courier New", "PingFang SC", monospace'
+      },
+      newcut_editorial: {
+        pixel: false,
+        bgTop: '#faf8f5', bgBot: '#f0ece4',
+        cardBg: '#ffffff', boxBg: '#f7f5f0',
+        calm: '#0f9d8a', alert: '#e11d48',
+        text: '#18181b', mute: '#71717a',
+        font: '"Inter", "PingFang SC", sans-serif'
+      },
+      dark_launch: {
+        pixel: false,
+        bgTop: '#141522', bgBot: '#09090f',
+        cardBg: '#181928', boxBg: '#222438',
+        calm: '#2dd4bf', alert: '#fb7185',
+        text: '#ffffff', mute: '#94a3b8',
+        font: '"Inter", "PingFang SC", sans-serif'
+      }
+    };
+
+    const COPIES = {
+      orig: {
+        title: '打印工单',
+        expectedLabel: '要求份数', expectedVal: '5',
+        actualLabel: '输入份数', initVal: '5', alertVal: '50',
+        outputLabel: '出纸', statusCalm: '已保存', statusAlert: '超额执行',
+        target: 50, prefix: '',
+        traits: ['废话多', '审美差'],
+        subNormal: '另一个点就是他太听话了',
+        subAlert: '只要你写错了一个事实，它就会百分百按错的执行下去',
+        subReset: '但如果你目标明确，它就会极其严谨地完成'
+      },
+      saas: {
+        title: 'API 成本监控',
+        expectedLabel: '预算上限', expectedVal: '$50',
+        actualLabel: '实际调用', initVal: '$50', alertVal: '$500',
+        outputLabel: 'Token 账单', statusCalm: '护栏开启', statusAlert: '超额 10×',
+        target: 500, prefix: '$',
+        traits: ['无上限', '死循环'],
+        subNormal: '正常配置下，单次任务成本非常可控',
+        subAlert: '一旦 Prompt 漏写终止条件，账单瞬间暴涨 10 倍',
+        subReset: '加上护栏阈值后，系统立即恢复安全态'
+      }
+    };
+
+    // 5x7 Pixel-Art Bitmap Font for chunky retro digits & symbols
+    const BITMAP_FONT = {
+      '0': ['01110','10001','10011','10101','11001','10001','01110'],
+      '1': ['00100','01100','00100','00100','00100','00100','01110'],
+      '2': ['01110','10001','00001','00110','01000','10000','11111'],
+      '3': ['11110','00001','00001','01110','00001','00001','11110'],
+      '4': ['00010','00110','01010','10010','11111','00010','00010'],
+      '5': ['11111','10000','11110','00001','00001','10001','01110'],
+      '6': ['01110','10000','11110','10001','10001','10001','01110'],
+      '7': ['11111','00001','00010','00100','01000','01000','01000'],
+      '8': ['01110','10001','10001','01110','10001','10001','01110'],
+      '9': ['01110','10001','10001','01111','00001','00010','01100'],
+      '$': ['00100','01111','10100','01110','00101','11110','00100']
+    };
+
+    function drawPixelText(str, x, y, px, color, shadowColor = '#050811', align = 'left') {
+      const s = String(str);
+      const charW = 6 * px;
+      const totalW = s.length * charW - px;
+      let startX = align === 'right' ? x - totalW : (align === 'center' ? x - totalW / 2 : x);
+      startX = Math.round(startX / px) * px;
+      y = Math.round(y / px) * px;
+
+      for (let i = 0; i < s.length; i++) {
+        const glyph = BITMAP_FONT[s[i]];
+        if (!glyph) continue;
+        const gx = startX + i * charW;
+        // 1-pixel drop shadow
+        ctx.fillStyle = shadowColor;
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (glyph[r][c] === '1') ctx.fillRect(gx + (c + 1) * px, y + (r + 1) * px, px, px);
+          }
+        }
+        // Main lit pixels
+        ctx.fillStyle = color;
+        for (let r = 0; r < 7; r++) {
+          for (let c = 0; c < 5; c++) {
+            if (glyph[r][c] === '1') ctx.fillRect(gx + c * px, y + r * px, px, px);
+          }
+        }
+      }
+      return totalW;
+    }
+
+    // 16x16 pixel-art character (GPT white-violet dragon girl)
+    const CHAR_GRID = [
+      '....hh....hh....',
+      '...hHHhhhhHHh...',
+      '..hHHWWWWWWWHh..',
+      '..hWWWWWWWWWWWh.',
+      '.hWWssssssssWWh.',
+      '.hWssEsWWsEssWh.',
+      '.hWsspsssspWsWh.',
+      '.hWWssssssssWWh.',
+      '..hWWwwwwwwWWh..',
+      '..hWwwppppwwWh..',
+      '.hWWwppppppwWWh.',
+      '.hWWwwppppwwWWh.',
+      '..hWWwwwwwwWWh..',
+      '...hhww..wwhh...',
+      '....hbb..bbh....',
+      '....bbb..bbb....'
+    ];
+    const CHAR_PAL = {
+      h: '#4c1d95', H: '#c4b5fd', W: '#ede9fe', s: '#fde6d2',
+      E: '#312e81', p: '#a78bfa', w: '#f8fafc', b: '#334155'
+    };
+
+    let curSkin = 'pixel_dark';
+    let curCopy = 'orig';
+    let playing = true;
+    let curT = 0;
+    let lastTs = performance.now();
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const seg = (t, a, b) => clamp((t - a) / Math.max(0.001, b - a), 0, 1);
+    const easeOutBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+    const easeOutCubic = (x) => 1 - Math.pow(1 - x, 3);
+
+    /**
+     * Authentic chunky 16-bit RPG Pixel Frame:
+     * - Quantized to coarse `px` grid (default 6px!)
+     * - Outer black staircase outline (2-step notched corners)
+     * - Lit top/left bevel + shaded bottom/right bevel
+     * - Inner dark recessed groove + 4 bright corner pixel rivets
+     * - Optional horizontal pixel scanlines inside body
+     */
+    function drawChunkyPixelFrame(x, y, w, h, opts) {
+      const px = opts.px || 6;
+      x = Math.round(x / px) * px; y = Math.round(y / px) * px;
+      w = Math.round(w / px) * px; h = Math.round(h / px) * px;
+
+      const outline = '#060913';
+      const main = opts.border;
+      const hi = opts.borderHi || opts.border;
+      const dark = opts.borderDark || opts.border;
+
+      // Hard chunky pixel drop shadow
+      if (opts.shadow !== false) {
+        ctx.fillStyle = 'rgba(4, 7, 15, 0.55)';
+        ctx.fillRect(x + px * 2, y + px * 2, w - px, h - px);
+      }
+
+      // 1. Outer black stepped outline (missing 2x2 corner stair)
+      ctx.fillStyle = outline;
+      ctx.fillRect(x + px * 2, y, w - px * 4, h);
+      ctx.fillRect(x, y + px * 2, w, h - px * 4);
+      ctx.fillRect(x + px, y + px, w - px * 2, h - px * 2);
+
+      // 2. Main colored frame band (1px inside black outline)
+      ctx.fillStyle = main;
+      ctx.fillRect(x + px * 2, y + px, w - px * 4, h - px * 2);
+      ctx.fillRect(x + px, y + px * 2, w - px * 2, h - px * 4);
+
+      // 3. 16-bit 3D pixel bevel: top & left highlight, bottom & right shade
+      ctx.fillStyle = hi;
+      ctx.fillRect(x + px * 2, y + px, w - px * 4, px);
+      ctx.fillRect(x + px, y + px * 2, px, h - px * 4);
+
+      ctx.fillStyle = dark;
+      ctx.fillRect(x + px * 2, y + h - px * 2, w - px * 4, px);
+      ctx.fillRect(x + w - px * 2, y + px * 2, px, h - px * 4);
+
+      // 4. Inner black recessed groove
+      ctx.fillStyle = outline;
+      ctx.fillRect(x + px * 2, y + px * 2, w - px * 4, h - px * 4);
+
+      // 5. Interior fill
+      const ix = x + px * 3, iy = y + px * 3, iw = w - px * 6, ih = h - px * 6;
+      ctx.fillStyle = opts.fill;
+      ctx.fillRect(ix, iy, iw, ih);
+
+      // Subtle retro pixel scanlines inside panel
+      if (opts.scanlines && iw > 0 && ih > 0) {
+        ctx.fillStyle = opts.stripe || 'rgba(255,255,255,0.03)';
+        for (let sy = iy; sy < iy + ih; sy += px * 2) {
+          ctx.fillRect(ix, sy, iw, px);
+        }
+      }
+
+      // 6. Four bright corner pixel rivets/studs
+      if (opts.rivets) {
+        ctx.fillStyle = hi;
+        ctx.fillRect(ix + px, iy + px, px, px);
+        ctx.fillRect(ix + iw - px * 2, iy + px, px, px);
+        ctx.fillRect(ix + px, iy + ih - px * 2, px, px);
+        ctx.fillRect(ix + iw - px * 2, iy + ih - px * 2, px, px);
+      }
+    }
+
+    function drawRoundBox(x, y, w, h, r, fill, border, lw = 2) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+      ctx.fillStyle = fill; ctx.fill();
+      if (border) { ctx.strokeStyle = border; ctx.lineWidth = lw; ctx.stroke(); }
+    }
+
+    function drawPixelChar(cx, cy, scale, blink) {
+      const startX = Math.round(cx - 8 * scale);
+      const startY = Math.round(cy - 8 * scale);
+      for (let r = 0; r < 16; r++) {
+        for (let c = 0; c < 16; c++) {
+          let ch = CHAR_GRID[r][c];
+          if (ch === '.') continue;
+          if (blink && ch === 'E') ch = 's';
+          ctx.fillStyle = CHAR_PAL[ch] || '#fff';
+          ctx.fillRect(startX + c * scale, startY + r * scale, scale, scale);
+        }
+      }
+    }
+
+    function drawPixelCityBg(sk) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, sk.bgTop); g.addColorStop(1, sk.bgBot);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      if (!sk.pixel) return;
+
+      const buildings = [
+        [18, 120, 78], [108, 162, 66], [192, 96, 84], [300, 180, 60],
+        [402, 132, 90], [522, 168, 72], [618, 108, 96], [738, 150, 78], [840, 114, 102]
+      ];
+      buildings.forEach(([bx, by, bw], idx) => {
+        ctx.fillStyle = idx % 2 === 0 ? '#1a243b' : '#151d32';
+        ctx.fillRect(bx, by, bw, H - by - 96);
+        ctx.fillStyle = 'rgba(56, 217, 192, 0.14)';
+        for (let wy = by + 18; wy < H - 120; wy += 24) {
+          for (let wx = bx + 12; wx < bx + bw - 18; wx += 18) {
+            if ((wx + wy + idx * 7) % 3 !== 0) ctx.fillRect(wx, wy, 10, 10);
+          }
+        }
+      });
+
+      // Pixel floor / desk strip
+      ctx.fillStyle = '#090e1a'; ctx.fillRect(0, H - 108, W, 6);
+      ctx.fillStyle = '#283552'; ctx.fillRect(0, H - 102, W, 6);
+      ctx.fillStyle = '#182035'; ctx.fillRect(0, H - 96, W, 96);
+      ctx.fillStyle = 'rgba(255,255,255,0.035)';
+      for (let x = 0; x < W; x += 24) ctx.fillRect(x, H - 96, 6, 96);
+    }
+
+    function drawPixelPaperIcon(x, y, px = 4, isAlert = false) {
+      x = Math.round(x / px) * px; y = Math.round(y / px) * px;
+      ctx.fillStyle = '#060913';
+      ctx.fillRect(x - px, y - px, px * 8, px * 6);
+      ctx.fillStyle = isAlert ? '#ffe4e6' : '#e2e8f0';
+      ctx.fillRect(x, y, px * 6, px * 4);
+      ctx.fillStyle = isAlert ? '#fb7185' : '#64748b';
+      ctx.fillRect(x + px, y + px, px * 4, px);
+      ctx.fillRect(x + px, y + px * 2.5, px * 3, px * 0.75);
+    }
+
+    function render(t) {
+      const sk = SKINS[curSkin];
+      const cp = COPIES[curCopy];
+      ctx.imageSmoothingEnabled = !sk.pixel;
+      drawPixelCityBg(sk);
+
+      const enterP = seg(t, 0.0, 0.55);
+      const isAlert = t >= 1.70 && t < 5.10;
+      const accent = isAlert ? sk.alert : sk.calm;
+      const accentHi = isAlert ? sk.alertHi : sk.calmHi;
+      const accentDark = isAlert ? sk.alertDark : sk.calmDark;
+
+      // Left companion character + chunky pixel speech bubbles
+      const idleStep = Math.floor(t * 8);
+      const bobY = sk.pixel ? ((idleStep % 4 === 0) ? -6 : 0) : Math.sin(t * 4) * 3;
+      const blink = (idleStep % 23 === 0);
+
+      if (sk.pixel) {
+        const charX = 148, charY = 312;
+        ctx.fillStyle = 'rgba(0,0,0,0.45)';
+        ctx.fillRect(charX - 48, charY + 60, 96, 12);
+        drawPixelChar(charX, charY + bobY, 8, blink);
+        cp.traits.forEach((tr, i) => {
+          const bx = i === 0 ? 48 : 162;
+          const by = (i === 0 ? 150 : 126) + ((idleStep + i * 2) % 4 === 0 ? -4 : 0);
+          drawChunkyPixelFrame(bx, by, 102, 42, {
+            px: 3, fill: '#172236', border: '#64748b', borderHi: '#cbd5e1', borderDark: '#334155', shadow: true
+          });
+          ctx.fillStyle = '#f8fafc'; ctx.font = `700 13px ${sk.font}`; ctx.textAlign = 'center';
+          ctx.fillText(tr, bx + 51, by + 26);
+        });
+      }
+
+      // Ticket Card
+      const cardW = sk.pixel ? 648 : 660;
+      const cardH = 348;
+      const baseX = sk.pixel ? 276 : (W - cardW) / 2;
+      const baseY = 66;
+
+      const shakeP = seg(t, 1.70, 2.08);
+      const shakeX = (t >= 1.70 && t < 2.08) ? Math.round((Math.sin(shakeP * Math.PI * 6) * 10 * (1 - shakeP)) / 6) * 6 : 0;
+      const enterY = sk.pixel ? Math.round(((1 - easeOutBack(enterP)) * 24) / 6) * 6 : (1 - enterP) * 20;
+
+      ctx.save();
+      ctx.globalAlpha = seg(t, 0, 0.22);
+      ctx.translate(baseX + shakeX, baseY + enterY);
+
+      // 1. OUTER CHUNKY PIXEL TICKET FRAME
+      if (sk.pixel) {
+        drawChunkyPixelFrame(0, 0, cardW, cardH, {
+          px: 6, fill: sk.cardBg, stripe: sk.cardStripe,
+          border: accent, borderHi: accentHi, borderDark: accentDark,
+          scanlines: true, rivets: true, shadow: true
+        });
+      } else {
+        drawRoundBox(0, 0, cardW, cardH, 16, sk.cardBg, accent, 2.5);
+      }
+
+      // Header bar: Pixel icon + Title + Pixel Status Badge
+      if (sk.pixel) {
+        // Chunky pixel title indicator block
+        ctx.fillStyle = '#060913'; ctx.fillRect(30, 30, 18, 30);
+        ctx.fillStyle = accent; ctx.fillRect(33, 33, 12, 24);
+        ctx.fillStyle = accentHi; ctx.fillRect(33, 33, 12, 6);
+      } else {
+        ctx.fillStyle = accent; ctx.fillRect(24, 24, 8, 24);
+      }
+      ctx.fillStyle = sk.text; ctx.font = `800 22px ${sk.font}`; ctx.textAlign = 'left';
+      ctx.fillText(cp.title, sk.pixel ? 60 : 44, sk.pixel ? 53 : 44);
+
+      // Status Pill Widget (Chunky 3px pixel frame)
+      const pillW = 126, pillH = 36, pillX = cardW - pillW - 30, pillY = 27;
+      if (sk.pixel) {
+        drawChunkyPixelFrame(pillX, pillY, pillW, pillH, {
+          px: 3, fill: isAlert ? '#3d1020' : '#0b2c2a',
+          border: accent, borderHi: accentHi, borderDark: accentDark, shadow: false
+        });
+      } else {
+        drawRoundBox(pillX, pillY, pillW, pillH, 999, isAlert ? 'rgba(225,29,72,0.12)' : 'rgba(15,157,138,0.12)', accent, 1.5);
+      }
+      ctx.fillStyle = sk.pixel ? accentHi : accent;
+      ctx.font = `800 13px ${sk.font}`; ctx.textAlign = 'center';
+      ctx.fillText(isAlert ? cp.statusAlert : cp.statusCalm, pillX + pillW / 2, pillY + 23);
+
+      // Dashed Pixel Divider
+      if (sk.pixel) {
+        for (let dx = 30; dx < cardW - 36; dx += 12) {
+          ctx.fillStyle = 'rgba(148,163,184,0.28)';
+          ctx.fillRect(dx, 75, 6, 4);
+        }
+      } else {
+        ctx.fillStyle = 'rgba(148,163,184,0.22)'; ctx.fillRect(24, 66, cardW - 48, 1.5);
+      }
+
+      // 2. TWO INNER CHUNKY PIXEL DATA BOXES
+      const boxY = 90, boxH = 116, gap = 20;
+      const boxW = sk.pixel ? 284 : (cardW - 48 - gap) / 2;
+      const lx = 30, rx = lx + boxW + gap;
+
+      // Left Box (Expected - always calm)
+      if (sk.pixel) {
+        drawChunkyPixelFrame(lx, boxY, boxW, boxH, {
+          px: 4, fill: sk.boxBg, border: sk.calm, borderHi: sk.calmHi, borderDark: sk.calmDark, shadow: false
+        });
+      } else {
+        drawRoundBox(lx, boxY, boxW, boxH, 12, sk.boxBg, sk.calm, 2);
+      }
+      ctx.fillStyle = sk.mute; ctx.font = `700 14px ${sk.font}`; ctx.textAlign = 'left';
+      ctx.fillText(cp.expectedLabel, lx + 20, boxY + 34);
+      if (sk.pixel) {
+        drawPixelText(cp.expectedVal, lx + 22, boxY + 50, 6, sk.text);
+      } else {
+        ctx.fillStyle = sk.text; ctx.font = `800 42px ${sk.font}`;
+        ctx.fillText(cp.expectedVal, lx + 18, boxY + 88);
+      }
+
+      // Right Box (Actual - flips calm -> alert!)
+      if (sk.pixel) {
+        drawChunkyPixelFrame(rx, boxY, boxW, boxH, {
+          px: 4, fill: isAlert ? '#220e18' : sk.boxBg,
+          border: accent, borderHi: accentHi, borderDark: accentDark, shadow: false
+        });
+      } else {
+        drawRoundBox(rx, boxY, boxW, boxH, 12, sk.boxBg, accent, 2);
+      }
+      ctx.fillStyle = sk.mute; ctx.font = `700 14px ${sk.font}`; ctx.textAlign = 'left';
+      ctx.fillText(cp.actualLabel, rx + 20, boxY + 34);
+
+      const shownActual = isAlert ? cp.alertVal : cp.initVal;
+      let valW = 0;
+      if (sk.pixel) {
+        valW = drawPixelText(shownActual, rx + 22, boxY + 50, 6, isAlert ? sk.alertHi : sk.text);
+      } else {
+        ctx.fillStyle = isAlert ? sk.alert : sk.text; ctx.font = `800 42px ${sk.font}`;
+        ctx.fillText(shownActual, rx + 18, boxY + 88);
+        valW = ctx.measureText(shownActual).width;
+      }
+
+      // Blinking chunky pixel cursor (0.8 - 1.7s)
+      if (t >= 0.80 && t < 1.70 && Math.floor((t - 0.80) * 5) % 2 === 0) {
+        ctx.fillStyle = sk.calmHi || sk.calm;
+        ctx.fillRect(rx + 28 + valW, boxY + 50, 6, 42);
+      }
+
+      // Pixel ✕ Alert Widget / Pixel ✓ Calm Widget
+      if (isAlert) {
+        const xp = seg(t, 1.70, 1.92);
+        ctx.save();
+        ctx.translate(rx + boxW - 44, boxY + 70);
+        const xs = 0.5 + 0.5 * easeOutBack(xp);
+        ctx.scale(xs, xs);
+        if (sk.pixel) {
+          for (let k = -2; k <= 2; k++) {
+            ctx.fillStyle = '#060913';
+            ctx.fillRect(k * 6 - 1, k * 6 - 1, 8, 8);
+            ctx.fillRect(k * 6 - 1, -k * 6 - 1, 8, 8);
+          }
+          for (let k = -2; k <= 2; k++) {
+            ctx.fillStyle = sk.alert;
+            ctx.fillRect(k * 6 - 3, k * 6 - 3, 6, 6);
+            ctx.fillRect(k * 6 - 3, -k * 6 - 3, 6, 6);
+          }
+        } else {
+          ctx.fillStyle = sk.alert; ctx.font = `800 28px ${sk.font}`; ctx.textAlign = 'center';
+          ctx.fillText('✕', 0, 10);
+        }
+        ctx.restore();
+      } else if (t >= 5.10) {
+        ctx.fillStyle = sk.calmHi || sk.calm; ctx.font = `800 28px ${sk.font}`; ctx.textAlign = 'center';
+        ctx.fillText('✓', rx + boxW - 40, boxY + 80);
+      }
+
+      // 3. BOTTOM PIXEL DATA WIDGET: Segmented Pixel Gauge + Flying Papers + Pixel Stack + Bitmap Counter
+      const outY = 222;
+      ctx.fillStyle = sk.mute; ctx.font = `700 14px ${sk.font}`; ctx.textAlign = 'left';
+      ctx.fillText(cp.outputLabel, 32, outY + 18);
+
+      const rollP = isAlert ? seg(t, 2.30, 4.40) : 0;
+      const easedRoll = easeOutCubic(rollP);
+      const rolledVal = Math.round(cp.target * easedRoll);
+
+      const railX = 32, railY = outY + 42, railW = cardW - 252;
+      if (sk.pixel) {
+        // Recessed pixel gauge trough
+        drawChunkyPixelFrame(railX, railY, railW, 28, {
+          px: 3, fill: '#090f1c', border: '#334155', borderHi: '#475569', borderDark: '#1e293b', shadow: false
+        });
+        // Discrete chunky pixel energy blocks inside gauge
+        const totalSegs = 22;
+        const litSegs = Math.round(easedRoll * totalSegs);
+        const segW = Math.floor((railW - 24) / totalSegs);
+        for (let s = 0; s < totalSegs; s++) {
+          const sx = railX + 12 + s * segW;
+          ctx.fillStyle = s < litSegs ? accent : 'rgba(148,163,184,0.12)';
+          ctx.fillRect(sx, railY + 9, segW - 4, 10);
+          if (s < litSegs) {
+            ctx.fillStyle = accentHi;
+            ctx.fillRect(sx, railY + 9, segW - 4, 3);
+          }
+        }
+      } else {
+        ctx.fillStyle = 'rgba(148,163,184,0.22)'; ctx.fillRect(railX, railY + 12, railW, 5);
+        ctx.fillStyle = accent; ctx.fillRect(railX, railY + 12, Math.round(railW * easedRoll), 5);
+      }
+
+      // Flying pixel paper icons above the rail
+      if (t >= 2.30 && t < 4.35) {
+        for (let i = 0; i < 4; i++) {
+          const cyc = ((t - 2.30) * 2.1 + i * 0.25) % 1;
+          if (cyc < 0.92) {
+            drawPixelPaperIcon(railX + 12 + cyc * (railW - 36), railY - 14, sk.pixel ? 4 : 3, true);
+          }
+        }
+      }
+
+      // Growing chunky pixel paper stack widget
+      const stackX = railX + railW + 24;
+      const stackBaseY = outY + 66;
+      const numSheets = isAlert ? Math.max(1, Math.ceil(easedRoll * 7)) : 0;
+      for (let s = 0; s < numSheets; s++) {
+        const sy = stackBaseY - s * 7;
+        ctx.fillStyle = '#060913';
+        ctx.fillRect(stackX - 3, sy - 3, 46, 10);
+        ctx.fillStyle = s === numSheets - 1 ? '#ffffff' : '#cbd5e1';
+        ctx.fillRect(stackX, sy, 40, 4);
+      }
+      if (isAlert && t >= 4.25 && Math.floor(t * 8) % 2 === 0) {
+        ctx.fillStyle = '#fde68a';
+        ctx.fillRect(stackX + 46, stackBaseY - 46, 5, 15);
+        ctx.fillRect(stackX + 41, stackBaseY - 41, 15, 5);
+      }
+
+      // Chunky Bitmap Big Counter + Pixel Stepped Underline
+      const numX = cardW - 32;
+      const numStr = (isAlert && rolledVal > 0 ? cp.prefix : '') + rolledVal;
+      if (sk.pixel) {
+        drawPixelText(numStr, numX, outY + 34, 5, isAlert ? sk.alertHi : sk.calmHi, '#060913', 'right');
+      } else {
+        ctx.fillStyle = accent; ctx.font = `800 38px ${sk.font}`; ctx.textAlign = 'right';
+        ctx.fillText(numStr, numX, outY + 66);
+      }
+
+      const ulP = (isAlert && t >= 4.20) ? seg(t, 4.20, 4.45) : 0;
+      if (ulP > 0) {
+        const ulW = Math.round((78 * ulP) / 6) * 6;
+        ctx.fillStyle = sk.alert;
+        ctx.fillRect(numX - ulW, outY + 76, ulW, 6);
+      }
+
+      ctx.restore();
+
+      // Bottom 14% Subtitle Safe Zone
+      const subText = t < 1.70 ? cp.subNormal : (t < 5.10 ? cp.subAlert : cp.subReset);
+      ctx.fillStyle = sk.pixel ? '#f8fafc' : sk.text;
+      ctx.font = `700 17px ${sk.font}`; ctx.textAlign = 'center';
+      ctx.fillText(subText, W / 2, H - 28);
+
+      document.getElementById('scrubber').value = t.toFixed(2);
+      document.getElementById('timeLabel').textContent = `${t.toFixed(2)} / ${DURATION.toFixed(2)}s`;
+    }
+
+    window.__seek = (t) => { playing = false; curT = clamp(Number(t) || 0, 0, DURATION); render(curT); };
+    window.__setSkin = (s) => { if (SKINS[s]) { curSkin = s; render(curT); } };
+    window.__setCopy = (c) => { if (COPIES[c]) { curCopy = c; render(curT); } };
+
+    document.getElementById('playBtn').onclick = (e) => { playing = !playing; e.target.textContent = playing ? '暂停' : '播放'; };
+    document.getElementById('scrubber').oninput = (e) => { playing = false; document.getElementById('playBtn').textContent = '播放'; curT = parseFloat(e.target.value); render(curT); };
+    document.querySelectorAll('.skin-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.skin-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); curSkin = b.dataset.skin; render(curT);
+    });
+    document.querySelectorAll('.copy-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.copy-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); curCopy = b.dataset.copy; render(curT);
+    });
+
+    if (window.self !== window.top) playing = false;
+    render(0);
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000); lastTs = now;
+      if (playing) { curT = (curT + dt) % DURATION; render(curT); }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>真·像素风积木复刻验证：node_flow_graph</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    body.in-iframe { padding: 0 !important; margin: 0 !important; background: #000 !important; overflow: hidden; width: 100vw; height: 100vh; }
+    body.in-iframe > div { max-width: none !important; width: 100%; height: 100%; margin: 0 !important; }
+    body.in-iframe > div > :not(#stageWrap) { display: none !important; }
+    body.in-iframe #stageWrap { border: 0 !important; border-radius: 0 !important; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; background: #000; }
+    body.in-iframe #stage { width: 100%; height: 100%; object-fit: contain; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased p-4 sm:p-5 m-0">
+  <div class="max-w-5xl mx-auto space-y-4">
+
+    <!-- Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-3 border-b border-[var(--card-border)]">
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-xs px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 font-bold">v2 真像素复刻</span>
+          <h1 class="text-base font-bold">node_flow_graph（含程序化 16×16 像素角色 + 8-bit 阶梯边框 + 10fps 呼吸眨眼）</h1>
+        </div>
+        <p class="text-xs text-[var(--muted-foreground)] mt-1">
+          同一套 L1 动作原语 + L2 拓扑结构：在像素皮肤下走 <code class="font-mono">imageSmoothingEnabled=false</code> + 像素点阵 Sprite；切到编辑风/发布片立刻变现代矢量。
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <button id="btnPlay" class="px-3 py-1.5 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] font-semibold cursor-pointer">⏸ 暂停</button>
+        <input id="scrubber" type="range" min="0" max="10" step="0.02" value="0" class="w-32 accent-[var(--primary)]" />
+        <span id="timeVal" class="font-mono tabular-nums w-11">0.00s</span>
+      </div>
+    </div>
+
+    <!-- Skin & Props Controls -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs bg-[var(--card)] border border-[var(--card-border)] rounded-xl px-4 py-2.5">
+      <div class="flex items-center gap-2">
+        <span class="text-[var(--muted-foreground)] font-medium">切换皮肤（Skin）：</span>
+        <button data-skin="pixel_dark" class="skin-btn px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer">真·复古像素风</button>
+        <button data-skin="newcut_editorial" class="skin-btn px-2.5 py-1 rounded-md font-medium bg-[var(--background)] border border-[var(--card-border)] cursor-pointer">NewCut 浅色编辑风</button>
+        <button data-skin="dark_launch" class="skin-btn px-2.5 py-1 rounded-md font-medium bg-[var(--background)] border border-[var(--card-border)] cursor-pointer">商业暗黑发布片</button>
+      </div>
+      <div class="flex items-center gap-2">
+        <span class="text-[var(--muted-foreground)] font-medium">切换文案（Props）：</span>
+        <button data-preset="ai_team" class="preset-btn px-2.5 py-1 rounded-md font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer">原片：多模型协作</button>
+        <button data-preset="newcut_flow" class="preset-btn px-2.5 py-1 rounded-md font-medium bg-[var(--background)] border border-[var(--card-border)] cursor-pointer">复用：NewCut 架构</button>
+      </div>
+    </div>
+
+    <!-- Stage Canvas (16:9) -->
+    <div id="stageWrap" class="rounded-xl overflow-hidden border border-[var(--card-border)] shadow-sm">
+      <canvas id="stage" width="960" height="540" class="w-full block" style="image-rendering: pixelated;"></canvas>
+    </div>
+
+    <!-- Phase Timeline Indicator -->
+    <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+      <div id="ph0" class="ph-pill px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="font-mono font-bold">0.0–1.5s</div>
+        <div class="text-[var(--muted-foreground)]">像素角色错峰弹入</div>
+      </div>
+      <div id="ph1" class="ph-pill px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="font-mono font-bold">1.6–2.4s</div>
+        <div class="text-[var(--muted-foreground)]">8-bit 角色徽章展开</div>
+      </div>
+      <div id="ph2" class="ph-pill px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="font-mono font-bold">2.4–4.5s</div>
+        <div class="text-[var(--muted-foreground)]">像素管道 + 像素信封</div>
+      </div>
+      <div id="ph3" class="ph-pill px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="font-mono font-bold">4.5–7.0s</div>
+        <div class="text-[var(--muted-foreground)]">5 个像素倾角标签</div>
+      </div>
+      <div id="ph4" class="ph-pill px-3 py-2 rounded-lg border border-[var(--card-border)] bg-[var(--card)]">
+        <div class="font-mono font-bold">7.2–9.0s</div>
+        <div class="text-[var(--muted-foreground)]">拓扑平滑重排</div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, u) => a + (b - a) * u;
+const seg = (t, t0, t1) => t1 <= t0 ? (t >= t1 ? 1 : 0) : clamp((t - t0) / (t1 - t0), 0, 1);
+const EXPO = 1 - Math.pow(2, -10);
+const expoOut = u => u <= 0 ? 0 : u >= 1 ? 1 : (1 - Math.pow(2, -10 * u)) / EXPO;
+const expoInOut = u => u < 0.5 ? (1 - expoOut(1 - 2 * u)) / 2 : 0.5 + expoOut(2 * u - 1) / 2;
+function spring(dt, zeta = 0.6, omega = 20) {
+  if (dt <= 0) return 0;
+  const wd = omega * Math.sqrt(Math.max(0.01, 1 - zeta * zeta));
+  return 1 - Math.exp(-zeta * omega * dt) * (Math.cos(wd * dt) + (zeta * omega / wd) * Math.sin(wd * dt));
+}
+
+// ─── Procedural 12x12 Pixel-Art Character Sprites (Zero External Images!) ───
+// Legend: . transparent, h hair, d dark hair/outline, s skin, e eye, g glasses/accent, c clothes, a accessory
+const SPRITE_MAPS = {
+  me: {
+    pal: { h: '#292236', d: '#120f1c', s: '#f5cba7', e: '#111318', g: '#93c5fd', c: '#334155', a: '#facc15' },
+    grid: [
+      '...hhhhhh...',
+      '..hhhhhhhh..',
+      '.hhhddddhhh.',
+      '.hhsssssshh.',
+      '.hggggggggh.',
+      '.hgegsgsegh.',
+      '.hggggggggh.',
+      '..hssssssh..',
+      '...dssssd...',
+      '..cccccccc..',
+      '.cccaaaaccc.',
+      '.cccccccccc.',
+    ]
+  },
+  hub: { // Orange-hair Claude character with yellow hairpin
+    pal: { h: '#f97316', d: '#9a3412', s: '#fde0c4', e: '#1e1b4b', g: '#facc15', c: '#fb923c', a: '#fef08a' },
+    grid: [
+      '..hhhhhhhh..',
+      '.hhhhhhaghh.',
+      '.hhhdhhdhhh.',
+      'hhsssssssshh',
+      'hhseessseehh',
+      'hhseessseehh',
+      'hhsssaassshh',
+      '.hhsssssshh.',
+      '..ddssssdd..',
+      '.hhccccccch.',
+      '.hhccaaacch.',
+      '..hcccccch..',
+    ]
+  },
+  n1: { // Indigo cat-ear Gemini character
+    pal: { h: '#6366f1', d: '#312e81', s: '#fde6d2', e: '#1e1b4b', g: '#c084fc', c: '#4f46e5', a: '#facc15' },
+    grid: [
+      '.hh......hh.',
+      '.hdh.hh.hdh.',
+      '.hhhhhhhhhh.',
+      'hhhsssssshhh',
+      'hhseessseehh',
+      'hhseessseehh',
+      'hhhsssssshhh',
+      '.hhhsssshhh.',
+      '..ddssssdd..',
+      '..cccccccc..',
+      '.cccaaaaccc.',
+      '..cccccccc..',
+    ]
+  },
+  n2: { // Silver twin-tail GPT character
+    pal: { h: '#e2e8f0', d: '#64748b', s: '#fce7d6', e: '#0f172a', g: '#2dd4bf', c: '#334155', a: '#2dd4bf' },
+    grid: [
+      '..hhhhhhhh..',
+      '.hhhhhhhhhh.',
+      'hhhdhhhhdhhh',
+      'hhsssssssshh',
+      'hhseessseehh',
+      'hhseessseehh',
+      'hhsssssssshh',
+      'h.hhsssshh.h',
+      'h..dssssd..h',
+      'h.cccccccc.h',
+      '..cccaaccc..',
+      '..cccccccc..',
+    ]
+  }
+};
+
+function drawPixelSprite(ctx, key, cx, cy, pxSize, blink) {
+  const sp = SPRITE_MAPS[key];
+  const rows = sp.grid.length, cols = sp.grid[0].length;
+  const ox = Math.round(cx - (cols * pxSize) / 2);
+  const oy = Math.round(cy - (rows * pxSize) / 2);
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      let ch = sp.grid[r][c];
+      if (ch === '.') continue;
+      if (blink && ch === 'e' && r === 4) ch = 's'; // 10fps blink!
+      ctx.fillStyle = sp.pal[ch] || '#fff';
+      ctx.fillRect(ox + c * pxSize, oy + r * pxSize, pxSize, pxSize);
+    }
+  }
+}
+
+// 8-bit Stepped-Corner Pixel Box (authentic RPG UI frame)
+function drawPixelBox(ctx, x, y, w, h, fill, border, step = 4) {
+  x = Math.round(x); y = Math.round(y); w = Math.round(w); h = Math.round(h);
+  ctx.fillStyle = fill;
+  ctx.fillRect(x + step, y, w - step * 2, h);
+  ctx.fillRect(x, y + step, w, h - step * 2);
+  ctx.fillStyle = border;
+  // Top & Bottom bars
+  ctx.fillRect(x + step, y, w - step * 2, step);
+  ctx.fillRect(x + step, y + h - step, w - step * 2, step);
+  // Left & Right bars
+  ctx.fillRect(x, y + step, step, h - step * 2);
+  ctx.fillRect(x + w - step, y + step, step, h - step * 2);
+  // 4 inner corner pixels
+  ctx.fillRect(x + step, y + step, step, step);
+  ctx.fillRect(x + w - step * 2, y + step, step, step);
+  ctx.fillRect(x + step, y + h - step * 2, step, step);
+  ctx.fillRect(x + w - step * 2, y + h - step * 2, step, step);
+}
+
+// 8-bit Stepped Pixel Circle Ring
+function drawPixelRing(ctx, cx, cy, r, fill, border) {
+  const step = 4;
+  for (let dy = -r; dy <= r; dy += step) {
+    for (let dx = -r; dx <= r; dx += step) {
+      const d = Math.hypot(dx, dy);
+      if (d <= r && d >= r - 6) {
+        ctx.fillStyle = border;
+        ctx.fillRect(Math.round(cx + dx - 2), Math.round(cy + dy - 2), step, step);
+      } else if (d < r - 6) {
+        ctx.fillStyle = fill;
+        ctx.fillRect(Math.round(cx + dx - 2), Math.round(cy + dy - 2), step, step);
+      }
+    }
+  }
+}
+
+// 8-bit Pixel Envelope Packet
+function drawPixelEnvelope(ctx, cx, cy) {
+  const p = 3;
+  const map = [
+    'dddddddddd',
+    'dydyyyyydy',
+    'dyydyyydyd',
+    'dyyydydyyd',
+    'dyyyyydyyd',
+    'dyyyyyyyyd',
+    'dddddddddd',
+  ];
+  const ox = Math.round(cx - 5 * p), oy = Math.round(cy - 3.5 * p);
+  for (let r = 0; r < map.length; r++) {
+    for (let c = 0; c < map[r].length; c++) {
+      ctx.fillStyle = map[r][c] === 'd' ? '#1e1b4b' : '#facc15';
+      ctx.fillRect(ox + c * p, oy + r * p, p, p);
+    }
+  }
+}
+
+const SKINS = {
+  pixel_dark: {
+    pixel: true, bg: '#1b172b', grid: 'rgba(139, 132, 189, 0.16)', border: '#5b528c',
+    text: '#f5f3ff', mute: '#a5a0c4', pipe: '#60a5fa', pipeDark: '#1e3a5f',
+    badgeBg: '#27203d', badgeText: '#fde68a',
+    traitBg: '#2e2445', traitBorder: '#fb923c', traitText: '#fed7aa',
+    font: 'monospace',
+  },
+  newcut_editorial: {
+    pixel: false, bg: '#f4f6fa', grid: 'rgba(17, 19, 24, 0.08)', border: '#dce1eb',
+    text: '#111318', mute: '#525866', pipe: '#172b4d', pipeGlow: 'rgba(23,43,77,0.16)',
+    badgeBg: '#ffffff', badgeText: '#111318',
+    traitBg: '#ffffff', traitBorder: '#172b4d', traitText: '#172b4d',
+    packet: '#facc15', font: 'system-ui, -apple-system, sans-serif',
+  },
+  dark_launch: {
+    pixel: false, bg: '#090c14', grid: 'rgba(56, 189, 248, 0.10)', border: '#1e293b',
+    text: '#f8fafc', mute: '#94a3b8', pipe: '#38bdf8', pipeGlow: 'rgba(56,189,248,0.32)',
+    badgeBg: '#0f172a', badgeText: '#e0f2fe',
+    traitBg: '#1e293b', traitBorder: '#a855f7', traitText: '#f3e8ff',
+    packet: '#38bdf8', font: 'system-ui, -apple-system, sans-serif',
+  },
+};
+
+const PRESETS = {
+  ai_team: {
+    chapter: '多模型协作',
+    banner: '岗位分配',
+    subtitle: '把需求发给主控，再按性格分发给最合适的模型',
+    nodes: [
+      { id: 'me', icon: 'ME', label: '我', role: '', color: '#f59e0b' },
+      { id: 'hub', icon: 'CL', label: 'CLAUDE', role: '主控', color: '#fb923c' },
+      { id: 'n1', icon: 'GM', label: 'GEMINI', role: '军师', color: '#818cf8' },
+      { id: 'n2', icon: 'GP', label: 'GPT', role: '研发审查', color: '#2dd4bf' },
+    ],
+    traits: ['沟通', '聪明', '主动', '不马虎', '执行力'],
+  },
+  newcut_flow: {
+    chapter: 'NEWCUT 架构',
+    banner: '本地优先管线',
+    subtitle: '原片留在本地，轻音频上云策划，本地硬件加速出片',
+    nodes: [
+      { id: 'me', icon: '4K', label: '本地原片', role: '', color: '#111318' },
+      { id: 'hub', icon: 'NC', label: 'NewCut 引擎', role: '核心调度', color: '#facc15' },
+      { id: 'n1', icon: '14D', label: '风格策划', role: '云端大脑', color: '#3b82f6' },
+      { id: 'n2', icon: 'HW', label: 'WebCodecs', role: '本地导出', color: '#10b981' },
+    ],
+    traits: ['零上传', '14维复刻', '定点改', '透明动效', '硬件加速'],
+  },
+};
+
+let curSkin = 'pixel_dark', curPreset = 'ai_team';
+let playing = true, curT = 0, lastNow = performance.now();
+const DUR = 10.0;
+const canvas = document.getElementById('stage');
+const ctx = canvas.getContext('2d');
+const scrubber = document.getElementById('scrubber');
+const timeVal = document.getElementById('timeVal');
+const btnPlay = document.getElementById('btnPlay');
+const phPills = [0,1,2,3,4].map(i => document.getElementById('ph' + i));
+
+function roundRect(x, y, w, h, r) {
+  r = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r);
+  ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r);
+  ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}
+
+function drawPipe(x1, y1, x2, y2, prog, sk, t) {
+  if (prog <= 0.001) return;
+  const ex = lerp(x1, x2, prog), ey = lerp(y1, y2, prog);
+  ctx.save();
+  if (sk.pixel) {
+    // Stepped pixel energy conduit with quantized flowing blocks!
+    const dist = Math.hypot(ex - x1, ey - y1);
+    const steps = Math.max(1, Math.floor(dist / 8));
+    const qTick = Math.floor(t * 10); // 10fps retro flow!
+    for (let i = 0; i <= steps; i++) {
+      const u = i / steps;
+      const px = Math.round(lerp(x1, ex, u) / 4) * 4;
+      const py = Math.round(lerp(y1, ey, u) / 4) * 4;
+      ctx.fillStyle = sk.pipeDark;
+      ctx.fillRect(px - 4, py - 6, 8, 12);
+      ctx.fillStyle = ((i - qTick) % 3 === 0) ? '#93c5fd' : sk.pipe;
+      ctx.fillRect(px - 4, py - 2, 8, 4);
+    }
+  } else {
+    ctx.strokeStyle = sk.pipeGlow; ctx.lineWidth = 10; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.strokeStyle = sk.pipe; ctx.lineWidth = 3.5;
+    ctx.setLineDash([10, 8]); ctx.lineDashOffset = -t * 48;
+    ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(ex, ey); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+const STARS = [[90,82],[260,64],[510,95],[840,70],[120,440],[340,470],[680,455],[880,420],[580,150]];
+
+function render(t) {
+  const W = 960, H = 540;
+  const sk = SKINS[curSkin];
+  const pr = PRESETS[curPreset];
+  ctx.imageSmoothingEnabled = !sk.pixel;
+
+  // L0: Ground + Pixel Stars / Grid
+  ctx.fillStyle = sk.bg; ctx.fillRect(0, 0, W, H);
+  if (sk.pixel) {
+    // Subtle retro 8-bit grid + twinkling pixel stars (quantized 6fps)
+    ctx.fillStyle = sk.grid;
+    for (let x = 24; x < W; x += 32) for (let y = 24; y < H; y += 32) ctx.fillRect(x, y, 2, 2);
+    const qt = Math.floor(t * 6);
+    STARS.forEach(([sx, sy], i) => {
+      const on = (qt + i) % 4 !== 0;
+      ctx.fillStyle = on ? '#fde68a' : '#4c4673';
+      ctx.fillRect(sx, sy, 4, 4);
+      if (on && i % 2 === 0) {
+        ctx.fillRect(sx - 4, sy, 12, 2);
+        ctx.fillRect(sx, sy - 4, 2, 12);
+      }
+    });
+    // Outer retro panel frame
+    drawPixelBox(ctx, 14, 14, W - 28, H - 28, 'transparent', '#3b335c', 4);
+  } else {
+    ctx.fillStyle = sk.grid;
+    for (let x = 24; x < W; x += 36) for (let y = 24; y < H; y += 36) {
+      ctx.beginPath(); ctx.arc(x, y, 1.6, 0, Math.PI * 2); ctx.fill();
+    }
+  }
+
+  // Top chapter header
+  ctx.fillStyle = sk.mute; ctx.font = `700 18px ${sk.font}`; ctx.textAlign = 'left';
+  ctx.fillText(pr.chapter, 36, 46);
+
+  // Brief chapter banner
+  const banIn = expoOut(seg(t, 0.9, 1.25));
+  const banOut = 1 - expoOut(seg(t, 1.9, 2.2));
+  const banOp = banIn * banOut;
+  if (banOp > 0.01) {
+    ctx.save(); ctx.globalAlpha = banOp;
+    ctx.fillStyle = sk.badgeText; ctx.font = `800 34px ${sk.font}`; ctx.textAlign = 'center';
+    ctx.fillText(pr.banner, W / 2, 80 - (1 - banIn) * 12);
+    ctx.restore();
+  }
+
+  // Node positions: Tree Fork -> Linear Chain morph
+  const morphK = expoInOut(seg(t, 7.2, 8.5));
+  const posTree = [{ x: 165, y: 260 }, { x: 420, y: 260 }, { x: 745, y: 155 }, { x: 745, y: 365 }];
+  const posLinear = [{ x: 150, y: 260 }, { x: 375, y: 260 }, { x: 600, y: 260 }, { x: 815, y: 260 }];
+  const pos = posTree.map((p, i) => ({ x: lerp(p.x, posLinear[i].x, morphK), y: lerp(p.y, posLinear[i].y, morphK) }));
+
+  // Edges
+  const p01 = expoOut(seg(t, 2.4, 3.0));
+  const p12 = expoOut(seg(t, 3.1, 3.7));
+  const p13 = expoOut(seg(t, 3.25, 3.85));
+  drawPipe(pos[0].x + 52, pos[0].y, pos[1].x - 52, pos[1].y, p01, sk, t);
+  if (morphK < 0.85) {
+    ctx.save(); ctx.globalAlpha = 1 - seg(morphK, 0.4, 0.85);
+    drawPipe(pos[1].x + 52, pos[1].y, pos[2].x - 52, pos[2].y, p12, sk, t);
+    drawPipe(pos[1].x + 52, pos[1].y, pos[3].x - 52, pos[3].y, p13, sk, t);
+    ctx.restore();
+  }
+  if (morphK > 0.35) {
+    const lk = seg(morphK, 0.35, 0.9);
+    drawPipe(pos[1].x + 52, pos[1].y, pos[2].x - 52, pos[2].y, lk, sk, t);
+    drawPipe(pos[2].x + 52, pos[2].y, pos[3].x - 52, pos[3].y, lk, sk, t);
+  }
+
+  // Traveling packet
+  const pktU = seg(t, 3.05, 4.15);
+  if (pktU > 0 && pktU < 1) {
+    const px = lerp(pos[0].x + 56, pos[1].x - 56, expoInOut(pktU));
+    const py = pos[0].y;
+    if (sk.pixel) {
+      drawPixelEnvelope(ctx, px, py);
+    } else {
+      ctx.save();
+      roundRect(px - 14, py - 10, 28, 20, 5);
+      ctx.fillStyle = sk.packet; ctx.fill();
+      ctx.strokeStyle = '#111318'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Radial trait badges
+  const traitOffsets = [
+    { dx: -118, dy: -76, rot: -0.10 }, { dx: 0, dy: -110, rot: 0.06 }, { dx: 118, dy: -76, rot: 0.10 },
+    { dx: -68, dy: 120, rot: 0.07 }, { dx: 74, dy: 120, rot: -0.08 },
+  ];
+  const traitsOut = 1 - expoOut(seg(t, 6.8, 7.25));
+  if (traitsOut > 0.01) {
+    pr.traits.forEach((tr, i) => {
+      const sp = spring(t - (4.55 + i * 0.32), 0.55, 22);
+      if (sp <= 0.01) return;
+      const off = traitOffsets[i];
+      ctx.save();
+      ctx.globalAlpha = clamp(sp * 1.6, 0, 1) * traitsOut;
+      ctx.translate(pos[1].x + off.dx * sp, pos[1].y + off.dy * sp);
+      ctx.rotate(off.rot);
+      ctx.scale(lerp(0.5, 1, sp), lerp(0.5, 1, sp));
+      if (sk.pixel) {
+        drawPixelBox(ctx, -46, -18, 92, 36, sk.traitBg, sk.traitBorder, 4);
+      } else {
+        roundRect(-44, -17, 88, 34, 8);
+        ctx.fillStyle = sk.traitBg; ctx.fill();
+        ctx.strokeStyle = sk.traitBorder; ctx.lineWidth = 2; ctx.stroke();
+      }
+      ctx.fillStyle = sk.traitText; ctx.font = `700 15px ${sk.font}`; ctx.textAlign = 'center';
+      ctx.fillText(tr, 0, 5);
+      ctx.restore();
+    });
+  }
+
+  // Draw 4 Nodes
+  const idleStep = Math.floor(t * 8); // 8-10fps retro idle bobbing & blinking!
+  pr.nodes.forEach((nd, i) => {
+    const sp = spring(t - (0.1 + i * 0.28), 0.58, 19);
+    if (sp <= 0.01) return;
+    const p = pos[i];
+    const bobY = sk.pixel ? (((idleStep + i) % 4 === 0) ? -3 : 0) : 0;
+    const blink = sk.pixel && ((idleStep + i * 5) % 23 === 0);
+
+    ctx.save();
+    ctx.globalAlpha = clamp(sp * 1.8, 0, 1);
+    ctx.translate(p.x, p.y);
+    ctx.scale(sp, sp);
+
+    if (sk.pixel) {
+      drawPixelRing(ctx, 0, 0, 50, sk.badgeBg, nd.color);
+      drawPixelSprite(ctx, nd.id, 0, bobY, 5, blink);
+    } else {
+      ctx.beginPath(); ctx.arc(0, 0, 48, 0, Math.PI * 2);
+      ctx.fillStyle = sk.badgeBg; ctx.fill();
+      ctx.strokeStyle = nd.color; ctx.lineWidth = 4; ctx.stroke();
+      ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2);
+      ctx.fillStyle = nd.color; ctx.fill();
+      ctx.fillStyle = nd.color === '#facc15' ? '#111318' : '#ffffff';
+      ctx.font = `800 22px ${sk.font}`; ctx.textAlign = 'center';
+      ctx.fillText(nd.icon, 0, 8);
+    }
+
+    // Role badge box
+    const expHub = i === 1 ? expoOut(seg(t, 1.6, 2.15)) : 0;
+    const expSub = (i === 2 || i === 3) ? expoOut(seg(t, 8.35 + (i - 2) * 0.25, 8.8 + (i - 2) * 0.25)) : 0;
+    const exp = Math.max(expHub, expSub);
+    const boxH = Math.round(28 + exp * 22);
+    if (sk.pixel) {
+      drawPixelBox(ctx, -58, 56, 116, boxH, sk.badgeBg, exp > 0.2 ? nd.color : sk.border, 4);
+    } else {
+      roundRect(-56, 58, 112, boxH, 7);
+      ctx.fillStyle = sk.badgeBg; ctx.fill();
+      ctx.strokeStyle = exp > 0.2 ? nd.color : sk.border; ctx.lineWidth = 1.8; ctx.stroke();
+    }
+    ctx.fillStyle = sk.text; ctx.font = `700 13px ${sk.font}`; ctx.textAlign = 'center';
+    ctx.fillText(nd.label, 0, 75);
+    if (exp > 0.35 && nd.role) {
+      ctx.globalAlpha = seg(exp, 0.35, 0.9);
+      ctx.fillStyle = sk.badgeText; ctx.font = `800 13px ${sk.font}`;
+      ctx.fillText(nd.role, 0, 96);
+    }
+    ctx.restore();
+  });
+
+  // Subtitle
+  ctx.fillStyle = sk.mute; ctx.font = `600 16px ${sk.font}`; ctx.textAlign = 'center';
+  ctx.fillText(pr.subtitle, W / 2, H - 30);
+
+  const activeIdx = t < 1.5 ? 0 : t < 2.4 ? 1 : t < 4.5 ? 2 : t < 7.1 ? 3 : 4;
+  phPills.forEach((el, idx) => { el.style.borderColor = idx === activeIdx ? 'var(--primary)' : 'var(--card-border)'; });
+  scrubber.value = t.toFixed(2);
+  timeVal.textContent = t.toFixed(2) + 's';
+}
+
+function loop(now) {
+  const dt = (now - lastNow) / 1000; lastNow = now;
+  if (playing) { curT = (curT + dt) % DUR; render(curT); }
+  requestAnimationFrame(loop);
+}
+
+btnPlay.addEventListener('click', () => { playing = !playing; btnPlay.textContent = playing ? '⏸ 暂停' : '▶ 播放'; });
+scrubber.addEventListener('input', e => { playing = false; btnPlay.textContent = '▶ 播放'; curT = parseFloat(e.target.value); render(curT); });
+document.querySelectorAll('.skin-btn').forEach(b => b.addEventListener('click', () => {
+  curSkin = b.dataset.skin;
+  document.querySelectorAll('.skin-btn').forEach(x => {
+    x.className = x === b
+      ? 'skin-btn px-2.5 py-1 rounded-md font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] cursor-pointer'
+      : 'skin-btn px-2.5 py-1 rounded-md font-medium bg-[var(--background)] border border-[var(--card-border)] cursor-pointer';
+  });
+  render(curT);
+}));
+document.querySelectorAll('.preset-btn').forEach(b => b.addEventListener('click', () => {
+  curPreset = b.dataset.preset;
+  document.querySelectorAll('.preset-btn').forEach(x => {
+    x.className = x === b
+      ? 'preset-btn px-2.5 py-1 rounded-md font-semibold bg-[var(--secondary)] text-[var(--secondary-foreground)] cursor-pointer'
+      : 'preset-btn px-2.5 py-1 rounded-md font-medium bg-[var(--background)] border border-[var(--card-border)] cursor-pointer';
+  });
+  render(curT);
+}));
+
+if (window.self !== window.top) {
+  document.body.classList.add('in-iframe');
+  playing = false;
+}
+window.__seek = (t) => {
+  playing = false;
+  curT = Math.max(0, Math.min(DUR, Number(t) || 0));
+  render(curT);
+};
+window.__setSkin = (s) => {
+  if (SKINS[s]) { curSkin = s; render(curT); }
+};
+window.__setCopy = (c) => {
+  const map = { orig: 'ai_team', ai_team: 'ai_team', newcut: 'newcut_flow', saas: 'newcut_flow', newcut_flow: 'newcut_flow' };
+  if (map[c]) { curPreset = map[c]; render(curT); }
+};
+
+render(0);
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

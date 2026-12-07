@@ -82,10 +82,13 @@ plugins/
       scripts/                         样板片的完整剪辑工程，新片照着改
       fonts/  examples/                字体 / 样板片的时间轴和截图
 DIMENSIONS.md                          剪辑维度配置表：所有风格和审片台的总表
-shared/                                各插件共用的核心正本（运行 python shared/sync.py 自动分发到各插件）：
+shared/                                各插件共用的核心正本（运行 python3 shared/sync.py 自动分发到各插件）：
   plan/                                全风格统一双层分镜策划与 Anti-AI 代码门禁（plan.py / anti_ai_lint.py）
   templates/                           公共非对称版式模板库（shots/、sequences/）与渲染器 engine.py
+  motion/                              L0-L2 动效积木基础引擎（primitives.js 原语库 + render_block.py）
   broll/  music/  review/              30fps 动态视频帧预解组件、配乐卡点与急停混音、多轨审片台
+templates/blocks/                      L2 跨风格动效积木库（roster-spotlight / metric-ticket-shift / node-flow-graph）
+tools/ref-ingest/                      参考视频拆解与积木入库工具（自动裁黑边 + 高密抽帧 + 左右对比台）
 install.sh / install.ps1               非 Claude Code 的安装脚本：install.sh <插件名>
 ```
 

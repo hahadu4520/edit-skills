@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>L2 积木真像素复刻 · roster_spotlight（多对象聚光灯点名台）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0c0a18; color: #e2e8f0; font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Inter", sans-serif; }
+    body { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    #controls {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 50;
+      display: flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px;
+      background: rgba(15, 23, 42, 0.88); backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.14); font-size: 12px; white-space: nowrap;
+    }
+    body.in-iframe #controls { display: none; }
+    #controls button {
+      border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.06); color: #e2e8f0;
+      padding: 4px 10px; border-radius: 999px; cursor: pointer; font-size: 12px;
+    }
+    #controls button.active { background: #a78bfa; color: #0c0a18; border-color: #a78bfa; font-weight: 700; }
+    #controls input[type=range] { width: 120px; accent-color: #a78bfa; }
+    #controls .sep { width: 1px; height: 16px; background: rgba(255,255,255,0.14); }
+    #timeLabel { font-family: ui-monospace, monospace; min-width: 72px; text-align: right; color: #94a3b8; }
+    #stageWrap { width: min(100vw, 177.78vh); height: min(100vh, 56.25vw); display: flex; align-items: center; justify-content: center; }
+    canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  </style>
+</head>
+<body>
+  <div id="controls">
+    <button id="playBtn">暂停</button>
+    <input id="scrubber" type="range" min="0" max="5" step="0.01" value="0" />
+    <span id="timeLabel">0.00 / 5.00s</span>
+    <span class="sep"></span>
+    <button class="skin-btn active" data-skin="pixel_dark">真·复古像素</button>
+    <button class="skin-btn" data-skin="newcut_editorial">NewCut 浅色</button>
+    <button class="skin-btn" data-skin="dark_launch">商业暗黑</button>
+    <span class="sep"></span>
+    <button class="copy-btn active" data-copy="orig">原片：三大模型</button>
+    <button class="copy-btn" data-copy="newcut">口播：NewCut 三引擎</button>
+  </div>
+
+  <div id="stageWrap">
+    <canvas id="stage" width="960" height="540"></canvas>
+  </div>
+
+  <script>
+    if (window.self !== window.top) document.body.classList.add('in-iframe');
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+    const W = 960, H = 540, DURATION = 5.0;
+
+    const SKINS = {
+      pixel_dark: {
+        pixel: true,
+        skyTop: '#16132b', skyBot: '#241d42',
+        floorTop: '#31274f', floorBot: '#1c1730',
+        text: '#f8fafc', mute: '#94a3b8',
+        beam: 'rgba(255, 255, 255, 0.085)',
+        font: '"Courier New", "PingFang SC", monospace'
+      },
+      newcut_editorial: {
+        pixel: false,
+        skyTop: '#faf8f5', skyBot: '#f0ece4',
+        floorTop: '#e7e2d8', floorBot: '#e7e2d8',
+        text: '#18181b', mute: '#71717a',
+        beam: 'rgba(24, 24, 27, 0.045)',
+        font: '"Inter", "PingFang SC", sans-serif'
+      },
+      dark_launch: {
+        pixel: false,
+        skyTop: '#171528', skyBot: '#09090f',
+        floorTop: '#141422', floorBot: '#09090f',
+        text: '#ffffff', mute: '#94a3b8',
+        beam: 'rgba(167, 139, 250, 0.11)',
+        font: '"Inter", "PingFang SC", sans-serif'
+      }
+    };
+
+    // 16x16 detailed pixel character sprites matching 008 cast!
+    const SPRITES = {
+      gemini: {
+        grid: [
+          '..pp........pp..',
+          '.pPPp......pPPp.',
+          '.pPPPppppppPPPp.',
+          '..pPPBBBBBBPPp..',
+          '..pBBssssssBBp..',
+          '.pBBsEsBBsEsBBp.',
+          '.pBBssssssssBBp.',
+          '..pBBppppppBBp..',
+          '..pBppBBBBppBp..',
+          '.pBBpBBBBBBpBBp.',
+          '.pBBppBBBBppBBp.',
+          '..pBBppppppBBp..',
+          '...ppBB..BBpp...',
+          '....pdd..ddp....',
+          '....ddd..ddd....',
+          '................'
+        ],
+        pal: { p: '#4338ca', P: '#a5b4fc', B: '#6366f1', s: '#fde6d2', E: '#1e1b4b', d: '#312e81' }
+      },
+      claude: {
+        grid: [
+          '....oooooooo....',
+          '...oOOooooOOo...',
+          '..oOOOooooOOOo..',
+          '..oOOssssssOOo..',
+          '.oOOsEsOOsEsOOo.',
+          '.oOOsossssosOOo.',
+          '.oOOssssssssOOo.',
+          '..oOOwwwwwwOOo..',
+          '..oOwwOOOOwwOo..',
+          '.oOOwOOOOOOwOOo.',
+          '.oOOwwOOOOwwOOo.',
+          '..oOOwwwwwwOOo..',
+          '...ooOO..OOoo...',
+          '....odd..ddo....',
+          '....ddd..ddd....',
+          '................'
+        ],
+        pal: { o: '#9a3412', O: '#fb923c', s: '#fde6d2', E: '#1c1917', w: '#fff7ed', d: '#431407' }
+      },
+      gpt: {
+        grid: [
+          '....hh....hh....',
+          '...hHHhhhhHHh...',
+          '..hHHWWWWWWWHh..',
+          '..hWWWWWWWWWWWh.',
+          '.hWWssssssssWWh.',
+          '.hWssEsWWsEssWh.',
+          '.hWsspsssspWsWh.',
+          '.hWWssssssssWWh.',
+          '..hWWwwwwwwWWh..',
+          '..hWwwppppwwWh..',
+          '.hWWwppppppwWWh.',
+          '.hWWwwppppwwWWh.',
+          '..hWWwwwwwwWWh..',
+          '...hhww..wwhh...',
+          '....hbb..bbh....',
+          '....bbb..bbb....'
+        ],
+        pal: { h: '#4c1d95', H: '#c4b5fd', W: '#ede9fe', s: '#fde6d2', E: '#312e81', p: '#a78bfa', w: '#f8fafc', b: '#334155' }
+      }
+    };
+
+    const COPIES = {
+      orig: {
+        items: [
+          { id: 'gemini', name: 'Gemini', tag: '创意 · 网感', accent: '#818cf8', sym: 'G' },
+          { id: 'claude', name: 'Claude', tag: '主控 · 架构', accent: '#fb923c', sym: 'C' },
+          { id: 'gpt', name: 'GPT', tag: '严谨 · 审查', accent: '#38d9c0', sym: 'O' }
+        ],
+        enterTimes: [0.90, 0.55, 1.55],
+        focusSeq: [
+          { idx: 2, t0: 2.15, t1: 2.80, sub: '那想让他们配合好呢——先看严谨的 GPT' },
+          { idx: 1, t0: 2.80, t1: 3.45, sub: '你得先摸清楚这三个家伙的性格：主控 Claude' },
+          { idx: 0, t0: 3.45, t1: 4.10, sub: '创意拉满、网感极强的 Gemini' },
+          { idx: 1, t0: 4.10, t1: 5.00, sub: '让最擅长的模型坐到最合适的位置' }
+        ],
+        subEnter: '我自己最常用的模型是三个：Claude、Gemini 还有 GPT'
+      },
+      newcut: {
+        items: [
+          { id: 'gemini', name: '节奏拆解', tag: '自动裁边抽帧', accent: '#6366f1', sym: '01' },
+          { id: 'claude', name: '积木引擎', tag: 'L1 / L2 组装', accent: '#f59e0b', sym: '02' },
+          { id: 'gpt', name: '多皮渲染', tag: '像素 / 矢量换肤', accent: '#10b981', sym: '03' }
+        ],
+        enterTimes: [0.55, 1.05, 1.55],
+        focusSeq: [
+          { idx: 0, t0: 2.15, t1: 3.05, sub: '第一步：自动裁黑边 + 动作期密抽帧' },
+          { idx: 1, t0: 3.05, t1: 4.00, sub: '第二步：口播文案自动命中 L2 语义积木' },
+          { idx: 2, t0: 4.00, t1: 5.00, sub: '第三步：像素 / 编辑 / 暗黑三套皮肤一键出片' }
+        ],
+        subEnter: '一条口播爆款包装，背后只有三个核心积木引擎'
+      }
+    };
+
+    let curSkin = 'pixel_dark';
+    let curCopy = 'orig';
+    let playing = true;
+    let curT = 0;
+    let lastTs = performance.now();
+
+    const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+    const seg = (t, a, b) => clamp((t - a) / Math.max(0.001, b - a), 0, 1);
+    const easeOutBack = (x) => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2); };
+
+    function drawPixelBox(x, y, w, h, fill, border, px = 4) {
+      x = Math.round(x / px) * px; y = Math.round(y / px) * px;
+      w = Math.round(w / px) * px; h = Math.round(h / px) * px;
+      ctx.fillStyle = fill;
+      ctx.fillRect(x + px, y + px, w - px * 2, h - px * 2);
+      ctx.fillStyle = border;
+      ctx.fillRect(x + px, y, w - px * 2, px);
+      ctx.fillRect(x + px, y + h - px, w - px * 2, px);
+      ctx.fillRect(x, y + px, px, h - px * 2);
+      ctx.fillRect(x + w - px, y + px, px, h - px * 2);
+    }
+
+    function drawSprite(id, cx, cy, scale, blink, dim) {
+      const sp = SPRITES[id];
+      const sx = Math.round(cx - 8 * scale);
+      const sy = Math.round(cy - 8 * scale);
+      ctx.save();
+      if (dim) ctx.filter = 'brightness(0.36) saturate(0.22)';
+      for (let r = 0; r < 16; r++) {
+        for (let c = 0; c < 16; c++) {
+          let ch = sp.grid[r][c];
+          if (ch === '.') continue;
+          if (blink && ch === 'E') ch = 's';
+          ctx.fillStyle = sp.pal[ch] || '#fff';
+          ctx.fillRect(sx + c * scale, sy + r * scale, scale, scale);
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawPixelStageBg(sk, t) {
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, sk.skyTop); g.addColorStop(0.72, sk.skyBot); g.addColorStop(1, sk.floorBot);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      if (sk.pixel) {
+        // Twinkling 4px pixel stars
+        const stars = [[80,52],[164,88],[260,40],[420,64],[560,48],[692,80],[760,36],[340,108],[612,112]];
+        stars.forEach(([sx, sy], i) => {
+          const on = (Math.floor(t * 4) + i) % 5 !== 0;
+          ctx.fillStyle = on ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.15)';
+          ctx.fillRect(sx, sy, 4, 4);
+        });
+
+        // Banded retro pixel moon (top-right)
+        const mx = 840, my = 72;
+        for (let dy = -28; dy <= 28; dy += 4) {
+          const halfW = Math.floor(Math.sqrt(Math.max(0, 28 * 28 - dy * dy)) / 4) * 4;
+          if (dy > 8 && (dy / 4) % 2 === 0) continue; // Retro scanline stripes at bottom of moon
+          ctx.fillStyle = dy < 0 ? '#fef08a' : '#f59e0b';
+          ctx.fillRect(mx - halfW, my + dy, halfW * 2, 4);
+        }
+
+        // Distant pixel mountain silhouettes
+        ctx.fillStyle = '#1f1838';
+        const peaks = [[0,360,120,220,240,360],[200,360,360,200,520,360],[480,360,640,210,800,360],[720,360,860,235,960,360]];
+        peaks.forEach(([x1,y1,x2,y2,x3,y3]) => {
+          ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.lineTo(x3,y3); ctx.closePath(); ctx.fill();
+        });
+
+        // Pixel stage floor
+        ctx.fillStyle = '#3c3061'; ctx.fillRect(0, 360, W, 8);
+        ctx.fillStyle = sk.floorTop; ctx.fillRect(0, 368, W, 60);
+        ctx.fillStyle = sk.floorBot; ctx.fillRect(0, 428, W, H - 428);
+        ctx.fillStyle = 'rgba(255,255,255,0.04)';
+        for (let gx = 0; gx < W; gx += 32) ctx.fillRect(gx, 368, 4, 60);
+      } else {
+        // Subtle editorial/launch floor line
+        ctx.fillStyle = sk.floorTop; ctx.fillRect(0, 386, W, H - 386);
+      }
+    }
+
+    function drawPixelReticle(cx, cy, halfW, halfH, color, scale, pixel) {
+      const hw = Math.round(halfW * scale), hh = Math.round(halfH * scale);
+      const len = 18, th = pixel ? 4 : 3;
+      ctx.fillStyle = color;
+      // Top-left
+      ctx.fillRect(cx - hw, cy - hh, len, th); ctx.fillRect(cx - hw, cy - hh, th, len);
+      // Top-right
+      ctx.fillRect(cx + hw - len, cy - hh, len, th); ctx.fillRect(cx + hw - th, cy - hh, th, len);
+      // Bottom-left
+      ctx.fillRect(cx - hw, cy + hh - th, len, th); ctx.fillRect(cx - hw, cy + hh - len, th, len);
+      // Bottom-right
+      ctx.fillRect(cx + hw - len, cy + hh - th, len, th); ctx.fillRect(cx + hw - th, cy + hh - len, th, len);
+    }
+
+    function render(t) {
+      const sk = SKINS[curSkin];
+      const cp = COPIES[curCopy];
+      ctx.imageSmoothingEnabled = !sk.pixel;
+      drawPixelStageBg(sk, t);
+
+      let activeFocus = null;
+      for (const s of cp.focusSeq) {
+        if (t >= s.t0 && t <= s.t1) { activeFocus = s; break; }
+      }
+
+      const xs = [220, 480, 740];
+      const floorY = 382;
+      const idleStep = Math.floor(t * 8);
+
+      cp.items.forEach((item, idx) => {
+        const cx = xs[idx];
+        const tEnter = cp.enterTimes[idx];
+        const riseP = seg(t, tEnter, tEnter + 0.42);
+        const isFocused = activeFocus && activeFocus.idx === idx;
+        const isDimmed = activeFocus && activeFocus.idx !== idx;
+
+        // Volumetric spotlight beam from top
+        ctx.save();
+        ctx.globalAlpha = isFocused ? 1.0 : (isDimmed ? 0.14 : 0.55);
+        ctx.fillStyle = sk.beam;
+        ctx.beginPath();
+        ctx.moveTo(cx - 46, 0); ctx.lineTo(cx + 46, 0);
+        ctx.lineTo(cx + 110, floorY); ctx.lineTo(cx - 110, floorY);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+
+        // Pedestal (8-bit beveled glowing bar or clean editorial bar)
+        const pedW = 160, pedH = sk.pixel ? 16 : 8;
+        if (sk.pixel) {
+          drawPixelBox(cx - pedW / 2, floorY - 4, pedW, pedH, '#141024', isDimmed ? '#475569' : item.accent, 4);
+          ctx.fillStyle = isDimmed ? '#334155' : item.accent;
+          ctx.fillRect(cx - pedW / 2 + 12, floorY, pedW - 24, 4);
+        } else {
+          ctx.fillStyle = isDimmed ? 'rgba(148,163,184,0.3)' : item.accent;
+          ctx.fillRect(cx - pedW / 2, floorY, pedW, pedH);
+        }
+
+        // Clipped Pedestal Rise Actor
+        if (riseP > 0) {
+          const riseY = (1 - easeOutBack(riseP)) * 185;
+          const focusP = isFocused ? seg(t, activeFocus.t0, activeFocus.t0 + 0.22) : 0;
+          const scale = isFocused ? (1 + 0.08 * easeOutBack(focusP)) : 1;
+          const bob = sk.pixel ? (((idleStep + idx) % 4 === 0) ? -4 : 0) : 0;
+          const blink = (idleStep + idx * 5) % 23 === 0;
+
+          ctx.save();
+          // Clip above pedestal top so actor emerges out of the pedestal
+          ctx.beginPath(); ctx.rect(cx - 120, 60, 240, floorY - 64); ctx.clip();
+
+          const actorY = floorY - 82 + riseY + bob;
+          ctx.translate(cx, actorY);
+          ctx.scale(scale, scale);
+
+          if (sk.pixel) {
+            drawSprite(item.id, 0, 0, 9, blink, isDimmed);
+          } else {
+            ctx.save();
+            if (isDimmed) ctx.globalAlpha = 0.3;
+            ctx.fillStyle = curSkin === 'newcut_editorial' ? '#ffffff' : 'rgba(255,255,255,0.06)';
+            ctx.strokeStyle = item.accent; ctx.lineWidth = 2.5;
+            ctx.beginPath(); ctx.roundRect(-58, -58, 116, 116, 20); ctx.fill(); ctx.stroke();
+            ctx.fillStyle = item.accent; ctx.font = `800 34px ${sk.font}`; ctx.textAlign = 'center';
+            ctx.fillText(item.sym, 0, 12);
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // Four-corner Reticle Lock + Floating Role Tag Pill when focused
+          if (isFocused) {
+            const retScale = 1.24 - 0.24 * easeOutBack(focusP);
+            drawPixelReticle(cx, floorY - 82, 82, 84, item.accent, retScale, sk.pixel);
+
+            // Role tag badge popping above focused character
+            const tagY = 148 - 10 * easeOutBack(focusP);
+            if (sk.pixel) {
+              drawPixelBox(cx - 64, tagY, 128, 32, '#17132a', item.accent, 3);
+            } else {
+              ctx.fillStyle = item.accent;
+              ctx.beginPath(); ctx.roundRect(cx - 62, tagY, 124, 30, 999); ctx.fill();
+            }
+            ctx.fillStyle = sk.pixel ? '#f8fafc' : '#ffffff';
+            ctx.font = `700 13px ${sk.font}`; ctx.textAlign = 'center';
+            ctx.fillText(item.tag, cx, tagY + 20);
+          }
+        }
+
+        // Nameplate under pedestal
+        ctx.save();
+        ctx.globalAlpha = isDimmed ? 0.35 : (riseP > 0.15 ? 1 : 0.35);
+        ctx.fillStyle = sk.text; ctx.font = `800 18px ${sk.font}`; ctx.textAlign = 'center';
+        ctx.fillText(item.name, cx, floorY + 40);
+        ctx.restore();
+      });
+
+      // Bottom 14% Subtitle Safe Zone
+      const subText = activeFocus ? activeFocus.sub : cp.subEnter;
+      ctx.fillStyle = sk.text; ctx.font = `700 17px ${sk.font}`; ctx.textAlign = 'center';
+      ctx.fillText(subText, W / 2, H - 28);
+
+      document.getElementById('scrubber').value = t.toFixed(2);
+      document.getElementById('timeLabel').textContent = `${t.toFixed(2)} / ${DURATION.toFixed(2)}s`;
+    }
+
+    window.__seek = (t) => { playing = false; curT = clamp(Number(t) || 0, 0, DURATION); render(curT); };
+    window.__setSkin = (s) => { if (SKINS[s]) { curSkin = s; render(curT); } };
+    window.__setCopy = (c) => { if (COPIES[c]) { curCopy = c; render(curT); } };
+
+    document.getElementById('playBtn').onclick = (e) => { playing = !playing; e.target.textContent = playing ? '暂停' : '播放'; };
+    document.getElementById('scrubber').oninput = (e) => { playing = false; document.getElementById('playBtn').textContent = '播放'; curT = parseFloat(e.target.value); render(curT); };
+    document.querySelectorAll('.skin-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.skin-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); curSkin = b.dataset.skin; render(curT);
+    });
+    document.querySelectorAll('.copy-btn').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.copy-btn').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); curCopy = b.dataset.copy; render(curT);
+    });
+
+    if (window.self !== window.top) playing = false;
+    render(0);
+    function tick(now) {
+      const dt = Math.min(0.05, (now - lastTs) / 1000); lastTs = now;
+      if (playing) { curT = (curT + dt) % DURATION; render(curT); }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  </script>
+</body>
+</html>

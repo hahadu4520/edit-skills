@@ -1,0 +1,181 @@
+{
+  "schema_version": "2.0",
+  "id": "koubo",
+  "name": "朴素版口播",
+  "summary": "真人口播粗剪去口误、白字黑边字幕、关键词花字与左侧编号清单、3:4封面及可选六种圆窗/贴纸开场模板。",
+  "canvas": {
+    "aspect": "9:16",
+    "resolution": [
+      1080,
+      1920
+    ],
+    "fps": 30
+  },
+  "safe_areas": {
+    "subtitle_zone": "高度 76%（出清单时下移至 87.5%）",
+    "reserved_zones": "人物五官禁压区",
+    "content_bounds": "x:6%~94%, y:8%~74%"
+  },
+  "tokens": {
+    "paper": "#EEE6D8",
+    "ink": "#141414",
+    "accent": "#FFD400",
+    "warn": "#FF3B30",
+    "white": "#FFFFFF",
+    "cyan": "#4FD1FF"
+  },
+  "fonts": {
+    "title": [
+      "fonts/NotoSerifCJKsc-Black.otf"
+    ],
+    "subtitle": [
+      "/System/Library/Fonts/Hiragino Sans GB.ttc#2",
+      "C:/Windows/Fonts/msyhbd.ttc#0",
+      "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc#2",
+      "fonts/SmileySans-Oblique.ttf"
+    ],
+    "brush": [
+      "fonts/MaShanZheng-Regular.ttf"
+    ],
+    "round": [
+      "fonts/SmileySans-Oblique.ttf"
+    ]
+  },
+  "text": {
+    "title": {
+      "font": "title",
+      "size": 0.072,
+      "fill": "white",
+      "stroke": 0.004,
+      "stroke_color": "ink",
+      "shadow": true,
+      "line_height": 1.12
+    },
+    "title_accent": {
+      "font": "title",
+      "size": 0.088,
+      "fill": "accent",
+      "stroke": 0.005,
+      "stroke_color": "ink",
+      "shadow": true,
+      "line_height": 1.08
+    },
+    "title_two": {
+      "font": "title",
+      "size": 0.08,
+      "fills": [
+        "white",
+        "accent"
+      ],
+      "stroke": 0.005,
+      "stroke_color": "ink",
+      "shadow": true,
+      "line_height": 1.1
+    },
+    "hook": {
+      "font": "title",
+      "size": 0.056,
+      "fill": "white",
+      "stroke": 0.004,
+      "stroke_color": "ink",
+      "shadow": true
+    },
+    "subtitle": {
+      "font": "subtitle",
+      "size": 0.035,
+      "fill": "white",
+      "stroke": 0.0022,
+      "stroke_color": "ink",
+      "shadow": true
+    },
+    "subtitle_ink": {
+      "font": "title",
+      "size": 0.04,
+      "fill": "ink",
+      "stroke": 0,
+      "track": 0.04
+    },
+    "subtitle_bar": {
+      "font": "subtitle",
+      "size": 0.037,
+      "fill": "white",
+      "stroke": 0.0016,
+      "stroke_color": "ink",
+      "box": {
+        "fill": "ink",
+        "alpha": 0.82,
+        "pad": 0.35
+      }
+    },
+    "title_small": {
+      "font": "title",
+      "size": 0.066,
+      "fill": "accent",
+      "stroke": 0.0045,
+      "stroke_color": "ink",
+      "shadow": true,
+      "line_height": 1.08
+    }
+  },
+  "subtitle": {
+    "enabled": true,
+    "bilingual": "只中文",
+    "entry_primitive": "burn-in",
+    "max_chars_per_line": 14,
+    "position": "76% 高度居中"
+  },
+  "progress_bar": {
+    "enabled": false,
+    "spec": "无"
+  },
+  "portrait_anchor": {
+    "present": true,
+    "framing": "竖版全屏真人或圆窗",
+    "camera_rule": "跳切推近/快推定格 1.0~1.2x，禁慢推"
+  },
+  "templates": {
+    "note": "这个风格开放的模板。△ 待试：只在开头小样里用，du 看过转 ✓ 后才能用在正片。",
+    "shots": {
+      "full-portrait": "✓",
+      "sticker-hook": "△",
+      "card-pip": "△",
+      "sandwich": "△",
+      "slant-split": "△",
+      "blur-pip": "△",
+      "cinema-band": "△",
+      "dashed-cutout": "△",
+      "portrait-auto-zoom": "✓",
+      "portrait-bg-swap": "✓",
+      "portrait-text-behind": "✓",
+      "portrait-gesture-apple-card": "✓",
+      "portrait-orbit-covers-3d": "✓"
+    },
+    "sequences": {
+      "opening-sticker": "△",
+      "opening-slant": "△",
+      "opening-pullback": "△"
+    },
+    "blocks": {
+      "roster-spotlight": "△",
+      "metric-ticket-shift": "△",
+      "node-flow-graph": "△"
+    }
+  },
+  "motion": {
+    "skin_id": "newcut_editorial",
+    "border_style": "roundrect",
+    "digit_style": "clean_sans",
+    "stage_bg": "warm_paper"
+  },
+  "rules": {
+    "max_subcut_sec": 12.0,
+    "opening_max_static_wait_sec": 1.0,
+    "require_live_video_for_entities": false,
+    "forbid_single_side_thick_border": true,
+    "forbid_centered_naked_stat": false,
+    "forbid_repeated_slide_header": true,
+    "forbid_literal_title_on_metaphor_video": true,
+    "forbidden_colors": [],
+    "bgm_sudden_stop_on_reversal": false
+  }
+}

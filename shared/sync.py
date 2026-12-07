@@ -76,6 +76,25 @@ def sync_repo():
                                 shutil.copy2(cand, os.path.join(lib_dst, "templates", kind, tid + ext))
                 print(f"[sync] template -> {p} (style={st.get('id')})")
 
+            # 3b. 若 style.json 声明了 templates.blocks，则按需打包 shared/motion/ 与勾选的 L2 动效积木
+            blocks = tmpls.get("blocks", {})
+            if blocks:
+                m_dst = os.path.join(scripts_dir, "motion")
+                mlib_dst = os.path.join(m_dst, "library")
+                if os.path.exists(mlib_dst):
+                    shutil.rmtree(mlib_dst)
+                os.makedirs(os.path.join(mlib_dst, "templates", "blocks"), exist_ok=True)
+                os.makedirs(os.path.join(mlib_dst, "styles"), exist_ok=True)
+                copy_files(os.path.join(HERE, "motion"), m_dst, (".js", ".py", ".md"))
+                shutil.copy2(style_path, os.path.join(mlib_dst, "styles", f"{st.get('id', p)}.json"))
+                for bid, status in blocks.items():
+                    if status == "✗":
+                        continue
+                    src_b = os.path.join(REPO, "templates", "blocks", bid)
+                    if os.path.isdir(src_b):
+                        shutil.copytree(src_b, os.path.join(mlib_dst, "templates", "blocks", bid), dirs_exist_ok=True)
+                print(f"[sync] motion   -> {p} (style={st.get('id')}, blocks={len(blocks)})")
+
         # 4. 动态视频帧预解与配乐工具按需同步
         if p in ("financial-explainer-edit", "vlog-beat-edit"):
             copy_files(os.path.join(HERE, "broll"), os.path.join(scripts_dir, "broll"), (".py",))

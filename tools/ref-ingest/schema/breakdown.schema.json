@@ -1,0 +1,229 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Motion Reference Case Breakdown (v2.0 - Module & Block Spec)",
+  "type": "object",
+  "required": [
+    "case_id",
+    "category",
+    "dimension_tier",
+    "duration_sec",
+    "why_it_looks_good",
+    "composition",
+    "beats",
+    "camera_and_depth",
+    "look_and_texture",
+    "motion_physics",
+    "extracted_principles"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "enum": ["1.0", "2.0"],
+      "default": "2.0"
+    },
+    "case_id": { "type": "string" },
+    "module_id": {
+      "type": "string",
+      "description": "可选：从长参考片中切出的单镜模块标识（如 mod_b_metric_ticket）"
+    },
+    "source_url": { "type": "string" },
+    "source_clip": {
+      "type": "object",
+      "description": "原片来源、截取时间段与自动/手动裁切框",
+      "properties": {
+        "file": { "type": "string" },
+        "segment_sec": {
+          "type": "array",
+          "items": { "type": "number" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "crop_box": {
+          "type": "string",
+          "description": "ffmpeg crop 参数，格式 W:H:X:Y（空字符串表示未裁切）"
+        }
+      }
+    },
+    "category": {
+      "enum": [
+        "chart",
+        "big-number",
+        "frameless-overlay",
+        "concept-flow",
+        "editorial-quote",
+        "3d-broll",
+        "talking-head-pack",
+        "explainer-module"
+      ]
+    },
+    "info_pattern": {
+      "type": "string",
+      "enum": [
+        "causal_flow",
+        "roster_spotlight",
+        "profile_trait_stage",
+        "metric_shift",
+        "review_gate",
+        "contrast_flash",
+        "brand_trait",
+        "ab_compare",
+        "step_list",
+        "concept_metaphor",
+        "other"
+      ],
+      "description": "该镜头对应的口播/科普信息表达范式"
+    },
+    "secondary_patterns": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "dimension_tier": {
+      "enum": ["2d", "2.5d", "webgl-fx", "3d-three"]
+    },
+    "duration_sec": { "type": "number" },
+    "social_layout": {
+      "type": "object",
+      "description": "社交媒体成片适配与安全区规格",
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["full_cutaway", "pip_overlay", "split_screen", "lower_third", "frameless_overlay"]
+        },
+        "aspect_ratios": {
+          "type": "array",
+          "items": { "type": "string", "enum": ["16:9", "9:16", "3:4", "1:1"] }
+        },
+        "safe_zone": {
+          "type": "object",
+          "properties": {
+            "bottom_subtitle_reserve_pct": { "type": "number", "minimum": 0, "maximum": 40 },
+            "top_chapter_bar_pct": { "type": "number", "minimum": 0, "maximum": 25 },
+            "speaker_pip_slot": {
+              "type": "string",
+              "enum": ["none", "bottom_right_optional", "bottom_left_optional", "top_right_optional"]
+            }
+          }
+        }
+      }
+    },
+    "why_it_looks_good": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "人眼第一直观感受：到底哪 2~3 个点让它显高级或高转化"
+    },
+    "composition": {
+      "type": "object",
+      "properties": {
+        "framed_or_frameless": { "enum": ["frameless", "full-canvas", "floating-plane", "split-screen"] },
+        "whitespace_ratio": { "type": "number", "minimum": 0, "maximum": 1 },
+        "font_size_contrast_ratio": { "type": "number" },
+        "focal_point_strategy": { "type": "string" }
+      }
+    },
+    "beats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["t0", "t1", "action", "carry"],
+        "properties": {
+          "t0": { "type": "number" },
+          "t1": { "type": "number" },
+          "action": { "type": "string" },
+          "stillness": { "type": "boolean" },
+          "carry": { "type": "string", "description": "承接到下一个节拍的视觉元素或运镜" }
+        }
+      }
+    },
+    "camera_and_depth": {
+      "type": "object",
+      "properties": {
+        "camera_move": { "type": "string" },
+        "perspective_3d": { "type": "boolean" },
+        "depth_of_field": { "type": "string" },
+        "parallax_layers": { "type": "integer" }
+      }
+    },
+    "look_and_texture": {
+      "type": "object",
+      "properties": {
+        "palette": { "type": "array", "items": { "type": "string" } },
+        "lighting_vignette": { "type": "string" },
+        "surface_grain_or_shader": { "type": "string" },
+        "motion_blur": { "type": "boolean" }
+      }
+    },
+    "motion_physics": {
+      "type": "object",
+      "properties": {
+        "primary_curve": { "type": "string" },
+        "stagger_ms": { "type": "number" },
+        "overshoot": { "type": "boolean" }
+      }
+    },
+    "split_into_blocks": {
+      "type": "object",
+      "description": "积木化拆解规格：L1 底层通用原语 + L2 语义模块 Props 接口",
+      "properties": {
+        "l1_primitives": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "role"],
+            "properties": {
+              "name": { "type": "string" },
+              "role": { "type": "string" },
+              "timing_hint": { "type": "string" }
+            }
+          }
+        },
+        "l2_module": {
+          "type": "object",
+          "required": ["key", "name", "props_schema"],
+          "properties": {
+            "key": { "type": "string", "description": "标准模块标识（如 node_flow_graph, metric_ticket_shift）" },
+            "name": { "type": "string", "description": "中文语义名" },
+            "voiceover_triggers": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "口播文案命中哪些表达时应自动调用该积木"
+            },
+            "props_schema": {
+              "type": "object",
+              "additionalProperties": { "type": "string" },
+              "description": "参数名 -> 类型与用途说明"
+            },
+            "phase_timing_sec": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "array",
+                "items": { "type": "number" },
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "skins": {
+              "type": "array",
+              "items": { "type": "string" },
+              "description": "支持解耦切换的视觉皮肤（如 pixel_dark, newcut_editorial, dark_launch）"
+            }
+          }
+        }
+      }
+    },
+    "reuse_for_launch_video": {
+      "type": "boolean",
+      "description": "换皮肤后是否同样适用于产品发布片"
+    },
+    "promotion_verdict": {
+      "type": "string",
+      "enum": ["pending", "promote_to_L1_and_L2", "promote_to_L1_only", "promote_to_L2_only", "reference_only"],
+      "default": "pending"
+    },
+    "sfx_notes": { "type": "string" },
+    "extracted_principles": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "复刻验证通过后，可沉淀进 PRINCIPLES.md 的通用规律"
+    }
+  }
+}

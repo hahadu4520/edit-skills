@@ -1,0 +1,76 @@
+{
+  "schema_version": "2.0",
+  "id": "pixel",
+  "name": "像素风剪辑",
+  "summary": "真人口播 + 星露谷式 HD-2D 像素 B-roll + 像素 Agent 界面卡 + 右下圆形人像小窗。",
+  "canvas": {
+    "aspect": "3:4",
+    "resolution": [
+      1080,
+      1440
+    ],
+    "fps": 30
+  },
+  "safe_areas": {
+    "subtitle_zone": "中心 y=1272",
+    "reserved_zones": "左下像素小怪助手 + 右下圆形人像小窗 r=340",
+    "content_bounds": "y:60~1060"
+  },
+  "tokens": {
+    "grass": "#7FB069",
+    "wood": "#8B5A2B",
+    "orange_tag": "#F08A24",
+    "highlight_yellow": "#FFE248",
+    "white": "#FFFFFF",
+    "ink": "#1A1A1A"
+  },
+  "fonts": {
+    "pixel": [
+      "fonts/fusion-pixel-12px-monospaced-zh_hans.ttf"
+    ],
+    "subtitle": [
+      "fonts/SourceHanSansSC-Heavy.otf"
+    ]
+  },
+  "subtitle": {
+    "enabled": true,
+    "bilingual": "只中文",
+    "entry_primitive": "burn-in",
+    "position": "y=1272 思源黑 Heavy 54px 白字黑边"
+  },
+  "progress_bar": {
+    "enabled": false,
+    "spec": "无"
+  },
+  "portrait_anchor": {
+    "present": true,
+    "framing": "A段全屏真人；B/C段右下圆形小窗 r=340",
+    "camera_rule": "A段仅重点处 1.06~1.08 缓推"
+  },
+  "motion": {
+    "skin_id": "pixel_dark",
+    "border_style": "pixel_bevel_6px",
+    "digit_style": "bitmap_5x7",
+    "stage_bg": "pixel_night_city"
+  },
+  "templates": {
+    "shots": {},
+    "sequences": {},
+    "blocks": {
+      "roster-spotlight": "✓",
+      "metric-ticket-shift": "✓",
+      "node-flow-graph": "✓"
+    }
+  },
+  "rules": {
+    "max_subcut_sec": 8.0,
+    "opening_max_static_wait_sec": 0.6,
+    "require_live_video_for_entities": false,
+    "forbid_single_side_thick_border": true,
+    "forbid_centered_naked_stat": true,
+    "forbid_repeated_slide_header": false,
+    "forbid_literal_title_on_metaphor_video": true,
+    "forbidden_colors": [],
+    "bgm_sudden_stop_on_reversal": false
+  }
+}

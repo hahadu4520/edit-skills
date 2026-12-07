@@ -47,9 +47,20 @@
     "framing": "A段全屏真人；B/C段右下圆形小窗 r=340",
     "camera_rule": "A段仅重点处 1.06~1.08 缓推"
   },
+  "motion": {
+    "skin_id": "pixel_dark",
+    "border_style": "pixel_bevel_6px",
+    "digit_style": "bitmap_5x7",
+    "stage_bg": "pixel_night_city"
+  },
   "templates": {
     "shots": {},
-    "sequences": {}
+    "sequences": {},
+    "blocks": {
+      "roster-spotlight": "✓",
+      "metric-ticket-shift": "✓",
+      "node-flow-graph": "✓"
+    }
   },
   "rules": {
     "max_subcut_sec": 8.0,

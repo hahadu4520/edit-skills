@@ -154,7 +154,18 @@
       "opening-sticker": "△",
       "opening-slant": "△",
       "opening-pullback": "△"
+    },
+    "blocks": {
+      "roster-spotlight": "△",
+      "metric-ticket-shift": "△",
+      "node-flow-graph": "△"
     }
+  },
+  "motion": {
+    "skin_id": "newcut_editorial",
+    "border_style": "roundrect",
+    "digit_style": "clean_sans",
+    "stage_bg": "warm_paper"
   },
   "rules": {
     "max_subcut_sec": 12.0,

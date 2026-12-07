@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>motion-ref-lib · 原片 vs 代码复刻 左右同步对比台</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #0a0c10;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      display: flex;
+      flex-direction: column;
+      padding: 16px;
+      gap: 14px;
+    }
+    .bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: #131722;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      font-size: 13px;
+    }
+    .row { display: flex; align-items: center; gap: 8px; }
+    input[type="text"] {
+      background: #0b0f18;
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      width: 220px;
+    }
+    button {
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      background: #1e2536;
+      color: #e2e8f0;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button:hover { background: #2a344c; }
+    button.primary { background: #38bdf8; color: #090d16; border-color: #38bdf8; font-weight: 600; }
+    .grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      min-height: 360px;
+    }
+    .pane {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: #111520;
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .pane-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .stage-box {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #05070c;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    video, iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+      object-fit: contain;
+    }
+    input[type="range"] { flex: 1; accent-color: #38bdf8; cursor: pointer; }
+    .mono { font-family: "SF Mono", ui-monospace, Menlo, monospace; font-size: 12px; color: #94a3b8; min-width: 112px; text-align: right; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="row">
+      <span style="font-weight:600;">案例目录：</span>
+      <input id="caseInput" type="text" placeholder="例如：009-metric-ticket-shift" />
+      <button id="loadBtn" class="primary">加载对比</button>
+      <button class="quick-btn" data-id="010-roster-spotlight">010 聚光灯点名</button>
+      <button class="quick-btn" data-id="009-metric-ticket-shift">009 数据跳变</button>
+      <button class="quick-btn" data-id="008-node-flow-graph">008 协作拓扑</button>
+    </div>
+    <div class="row">
+      <span style="color:#94a3b8;font-size:12px;">快捷键：空格 播放/暂停 · ←/→ 逐帧（1/30s）</span>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="pane">
+      <div class="pane-head"><strong>左 · 原始参考视频 (ref.mp4)</strong><span id="refMeta">—</span></div>
+      <div class="stage-box"><video id="refVideo" muted playsinline></video></div>
+    </div>
+    <div class="pane">
+      <div class="pane-head"><strong>右 · 代码 1:1 复刻 (replica.html)</strong><span>window.__seek(t)</span></div>
+      <div class="stage-box"><iframe id="repFrame"></iframe></div>
+    </div>
+  </div>
+
+  <div class="bar">
+    <div class="row">
+      <button id="playBtn" class="primary">播放</button>
+      <button id="stepBack">-1 帧</button>
+      <button id="stepFwd">+1 帧</button>
+      <button id="rateBtn">1.0×</button>
+    </div>
+    <input id="scrubber" type="range" min="0" max="5" step="0.01" value="0" />
+    <span id="readout" class="mono">0.00s / 5.00s</span>
+  </div>
+
+  <script>
+    const caseInput = document.getElementById("caseInput");
+    const refVideo = document.getElementById("refVideo");
+    const repFrame = document.getElementById("repFrame");
+    const scrubber = document.getElementById("scrubber");
+    const readout = document.getElementById("readout");
+    const playBtn = document.getElementById("playBtn");
+    const rateBtn = document.getElementById("rateBtn");
+    const refMeta = document.getElementById("refMeta");
+
+    let playing = false;
+    let rate = 1.0;
+    let duration = 5.0;
+    let curT = 0;
+
+    function syncReplica(t) {
+      try {
+        repFrame.contentWindow?.__seek?.(t);
+      } catch (_) {}
+    }
+
+    function seekBoth(t) {
+      curT = Math.max(0, Math.min(duration, t));
+      if (!Number.isNaN(refVideo.duration) && refVideo.duration > 0) {
+        refVideo.currentTime = curT;
+      }
+      syncReplica(curT);
+      scrubber.value = curT.toFixed(3);
+      readout.textContent = `${curT.toFixed(2)}s / ${duration.toFixed(2)}s`;
+    }
+
+    function loadCase(id) {
+      if (!id) return;
+      playing = false;
+      playBtn.textContent = "播放";
+      refVideo.src = `cases/${id}/ref.mp4`;
+      repFrame.src = `cases/${id}/replica.html?t=${Date.now()}`;
+      const url = new URL(location.href);
+      url.searchParams.set("case", id);
+      history.replaceState(null, "", url);
+    }
+
+    refVideo.onloadedmetadata = () => {
+      duration = refVideo.duration || 5.0;
+      scrubber.max = duration.toFixed(3);
+      refMeta.textContent = `${refVideo.videoWidth}×${refVideo.videoHeight} · ${duration.toFixed(2)}s`;
+      seekBoth(0);
+    };
+
+    repFrame.onload = () => syncReplica(curT);
+
+    function loop() {
+      if (playing) {
+        if (!refVideo.paused && !refVideo.ended) {
+          curT = refVideo.currentTime;
+          syncReplica(curT);
+          scrubber.value = curT.toFixed(3);
+          readout.textContent = `${curT.toFixed(2)}s / ${duration.toFixed(2)}s`;
+        } else if (refVideo.ended) {
+          refVideo.currentTime = 0;
+          refVideo.play().catch(() => {});
+        }
+      }
+      requestAnimationFrame(loop);
+    }
+
+    function togglePlay() {
+      playing = !playing;
+      playBtn.textContent = playing ? "暂停" : "播放";
+      if (playing) {
+        refVideo.playbackRate = rate;
+        refVideo.play().catch(() => {});
+      } else {
+        refVideo.pause();
+      }
+    }
+
+    document.getElementById("loadBtn").onclick = () => loadCase(caseInput.value.trim());
+    document.querySelectorAll(".quick-btn").forEach(btn => {
+      btn.onclick = () => {
+        caseInput.value = btn.dataset.id;
+        loadCase(btn.dataset.id);
+      };
+    });
+    playBtn.onclick = togglePlay;
+    document.getElementById("stepBack").onclick = () => { playing = false; refVideo.pause(); playBtn.textContent = "播放"; seekBoth(curT - 1 / 30); };
+    document.getElementById("stepFwd").onclick = () => { playing = false; refVideo.pause(); playBtn.textContent = "播放"; seekBoth(curT + 1 / 30); };
+    rateBtn.onclick = () => {
+      rate = rate === 1.0 ? 0.5 : rate === 0.5 ? 0.25 : 1.0;
+      rateBtn.textContent = `${rate}×`;
+      refVideo.playbackRate = rate;
+    };
+    scrubber.oninput = (e) => {
+      playing = false;
+      refVideo.pause();
+      playBtn.textContent = "播放";
+      seekBoth(parseFloat(e.target.value));
+    };
+
+    window.addEventListener("keydown", (e) => {
+      if (document.activeElement === caseInput) return;
+      if (e.code === "Space") { e.preventDefault(); togglePlay(); }
+      if (e.code === "ArrowLeft") { e.preventDefault(); document.getElementById("stepBack").click(); }
+      if (e.code === "ArrowRight") { e.preventDefault(); document.getElementById("stepFwd").click(); }
+    });
+
+    const initCase = new URLSearchParams(location.search).get("case") || "010-roster-spotlight";
+    caseInput.value = initCase;
+    loadCase(initCase);
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

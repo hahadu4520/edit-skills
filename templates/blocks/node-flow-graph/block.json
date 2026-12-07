@@ -1,0 +1,59 @@
+{
+  "schema_version": "2.0-module",
+  "case_id": "008-pixel-style-ref",
+  "module_id": "mod_a_node_flow",
+  "duration_sec": 10.0,
+  "source_clip": {
+    "file": "/Users/duu/Downloads/参考剪辑-像素风.MP4",
+    "segment_sec": [108.0, 158.0],
+    "crop_16_9": "828:466:0:574"
+  },
+  "info_pattern": "causal_flow",
+  "secondary_patterns": ["system_architecture", "role_assignment"],
+  "social_layout": {
+    "mode": "full_cutaway",
+    "aspect_ratios": ["16:9", "9:16", "3:4"],
+    "safe_zone": {
+      "bottom_subtitle_reserve_pct": 14,
+      "top_chapter_bar_pct": 10,
+      "speaker_pip_slot": "bottom_right_optional"
+    }
+  },
+  "why_it_works": [
+    "同一张拓扑图通过状态演进（入场→连线→数据包→环绕标签→拓扑重排）撑满 50 秒讲解，零翻页感",
+    "每个视觉变化都紧贴口播话术（说到主控就展开徽章、说到优点就逐个弹标签、说到配合就重排队列）",
+    "结构与像素皮肤完全解耦，换色板和图标就能直接用于任何科普、口播流程或 SaaS 产品发布片"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "popIn + stagger", "role": "4 个节点按 0.28s 错峰弹簧弹入" },
+      { "name": "pathDraw", "role": "节点间能量管道按 progress 从左向右生长" },
+      { "name": "packetTravel", "role": "数据包/光点沿管道轨迹匀速+缓动飞入目标节点" },
+      { "name": "radialBadges", "role": "围绕焦点节点按角度错位弹射特性标签气泡（带微倾角 ±8°）" },
+      { "name": "layoutMorph", "role": "树状分叉拓扑丝滑插值重排为水平协作链（同一批节点存活不切屏）" }
+    ],
+    "l2_module": {
+      "key": "node_flow_graph",
+      "name": "动态节点协作拓扑图",
+      "props_schema": {
+        "chapterTitle": "string (左上角常驻章标，如 '多模型协作')",
+        "nodes": "Array<{ id, label, roleBadge?, icon, accent }>",
+        "edges": "Array<{ from, to, packetIcon? }>",
+        "focusNodeId": "string",
+        "focusTraits": "string[] (3~5 个环绕特性标签)",
+        "morphToLinear": "boolean (是否触发从分叉→水平链的拓扑重排)",
+        "skin": "'pixel_dark' | 'newcut_editorial' | 'dark_launch'"
+      },
+      "phase_timing_sec": {
+        "nodes_enter": [0.0, 1.4],
+        "badge_expand": [1.6, 2.3],
+        "edge_and_packet": [2.4, 4.4],
+        "traits_pop": [4.5, 6.8],
+        "layout_morph": [7.2, 8.6],
+        "hold_settle": [8.6, 10.0]
+      }
+    }
+  },
+  "reuse_for_launch_video": true,
+  "promotion_verdict": "promote_to_L1_and_L2"
+}
