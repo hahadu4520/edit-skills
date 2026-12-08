@@ -1,0 +1,46 @@
+{
+  "schema_version": "2.0",
+  "case_id": "011-cinema-pip-metrics",
+  "module_id": "cinema_pip_metrics",
+  "category": "explainer-module",
+  "info_pattern": "case_showcase_pip",
+  "dimension_tier": "2d",
+  "duration_sec": 7.5,
+  "social_layout": {
+    "mode": "split_pip",
+    "aspect_ratios": ["3:4", "9:16"],
+    "safe_zone": {
+      "bottom_subtitle_reserve_pct": 14,
+      "speaker_framing": "face_width_45_to_55pct_object_pos_50_18"
+    }
+  },
+  "rules": [
+    "人像小窗强制使用 object-position: 50% 18% 并留出头顶与肩膀空间，严禁大头怼脸",
+    "上方片花必须裁去顶部社媒账号水印栏（如 crop y=132），优先引用全片未使用过的高光片段",
+    "右侧指标卡只保留纯中文，严禁塞英文副标"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "drawGridDesk", "role": "统一深灰蓝网格舞台底纹", "timing_hint": "0.0-7.5s" },
+      { "name": "warmPaperCard", "role": "右侧 2 张暖白纯中文指标卡依次滑入", "timing_hint": "0.55-5.0s" }
+    ],
+    "l2_module": {
+      "key": "cinema_pip_metrics",
+      "name": "宽银幕片花 + 主播小窗 + 双指标卡",
+      "voiceover_triggers": [
+        "引出爆款案例作品或电影感片段",
+        "展示目标受众与大 IP 价值",
+        "结尾案例回扣打破纯口播单调"
+      ],
+      "props_schema": {
+        "badge": "string (左上金色角标，如 '案例验证 · 哈利波特超级大 IP')",
+        "mediaSrc": "string (上方 16:9 高清图/视频帧 URI)",
+        "speakerSrc": "string (左下人像小窗图/视频帧 URI)",
+        "cards": "Array<{kicker: string, text: string, highlight: string, at: number}> (1-2张纯中文卡)",
+        "skin": "'editorial_grid_dark' | 'newcut_editorial'"
+      },
+      "skins": ["editorial_grid_dark", "newcut_editorial"]
+    }
+  },
+  "promotion_verdict": "promote_to_L1_and_L2"
+}

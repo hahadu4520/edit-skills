@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>L2 · formula-stack-finale（终局爆款公式板）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    canvas#bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .kicker-wrap { position: absolute; left: 0; right: 0; top: 7.5%; display: flex; justify-content: center; }
+    .kicker {
+      padding: 11px 30px; border-radius: 99px;
+      background: rgba(217, 155, 82, 0.16); border: 1.5px solid rgba(217, 155, 82, 0.58);
+      font-size: 28px; font-weight: 900; color: #FFD998; letter-spacing: 3px; opacity: 0;
+    }
+    .stack {
+      position: absolute; left: 6.8%; right: 6.8%; top: 15%;
+      display: flex; flex-direction: column; align-items: center; gap: 20px;
+    }
+    .fcard {
+      width: 100%; background: linear-gradient(145deg, rgba(247,243,234,0.97), rgba(238,231,218,0.94));
+      border-radius: 26px; padding: 28px 36px; display: flex; align-items: center; gap: 26px;
+      box-shadow: 0 18px 42px rgba(0,0,0,0.42); border: 1.5px solid rgba(255,255,255,0.55); opacity: 0;
+    }
+    .fnum {
+      width: 70px; height: 70px; border-radius: 20px; flex-shrink: 0;
+      background: #1E222B; color: #FFF5DC; display: flex; align-items: center; justify-content: center;
+      font-family: "Inter-SemiBold", "Inter", sans-serif; font-size: 32px; font-weight: 700;
+    }
+    .fcard.red .fnum { background: #C83E37; }
+    .ftitle { font-size: min(4.2vw, 45px); font-weight: 900; color: #1E222B; line-height: 1.15; }
+    .op {
+      width: 56px; height: 56px; border-radius: 50%;
+      background: rgba(217, 155, 82, 0.22); border: 1.5px solid rgba(217, 155, 82, 0.65);
+      color: #FFD998; font-family: "Inter-SemiBold", sans-serif; font-size: 36px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; opacity: 0;
+    }
+    .result-box {
+      width: 100%; margin-top: 6px; padding: 34px 40px; border-radius: 28px;
+      background: linear-gradient(135deg, rgba(217, 155, 82, 0.32), rgba(40, 30, 18, 0.94));
+      border: 2px solid rgba(255, 217, 152, 0.76);
+      box-shadow: 0 24px 56px rgba(217, 155, 82, 0.28); opacity: 0;
+    }
+    .res-k { font-size: 25px; font-weight: 800; color: #FFD998; letter-spacing: 2px; margin-bottom: 10px; }
+    .res-m { font-size: min(5.1vw, 54px); font-weight: 900; color: #FFFFFF; line-height: 1.15; }
+    .res-m span { color: #FFD998; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="bg" width="1080" height="1440"></canvas>
+    <div class="kicker-wrap"><div id="kicker" class="kicker">AI 短剧 · 终局爆款公式</div></div>
+    <div id="stack" class="stack"></div>
+  </div>
+  <script src="../../../shared/motion/primitives.js"></script>
+  <script>
+    const L1 = window.EditMotionL1;
+    let SKIN = L1.EDITORIAL_SKINS.editorial_grid_dark;
+    let PROPS = {
+      kicker: 'AI 短剧 · 终局爆款公式',
+      items: [
+        { num: '01', title: '已有流量基础的题材', at: 0.45 },
+        { num: '02', title: '影视级叙事手法', at: 4.40 },
+        { num: '03', title: 'AI 视频压缩制作成本', red: true, at: 6.60 }
+      ],
+      resultKicker: '小团队 · 个体创作者的新机会',
+      resultPrefix: '做出 ',
+      resultHighlight: '下一个新爆款',
+      resultAt: 8.15
+    };
+
+    function drawBg() {
+      const c = document.getElementById('bg');
+      L1.drawGridDesk(c.getContext('2d'), c.width, c.height, SKIN);
+    }
+
+    function rebuild() {
+      drawBg();
+      document.getElementById('kicker').textContent = PROPS.kicker || '';
+      const html = [];
+      (PROPS.items || []).forEach((it, i) => {
+        if (i > 0) html.push(`<div id="op-${i}" class="op">+</div>`);
+        html.push(`<div id="fc-${i}" class="fcard ${it.red ? 'red' : ''}"><div class="fnum">${it.num || ('0' + (i + 1))}</div><div class="ftitle">${it.title || ''}</div></div>`);
+      });
+      html.push(`<div id="op-eq" class="op">=</div>`);
+      html.push(`<div id="res" class="result-box"><div class="res-k">${PROPS.resultKicker || ''}</div><div class="res-m">${PROPS.resultPrefix || ''}<span>${PROPS.resultHighlight || ''}</span></div></div>`);
+      document.getElementById('stack').innerHTML = html.join('');
+    }
+
+    function anim(el, t, t0, dy = 38) {
+      if (!el) return;
+      const e = L1.easeOutBack(L1.seg(t, t0, t0 + 0.44));
+      el.style.opacity = L1.seg(t, t0, t0 + 0.18);
+      el.style.transform = `translateY(${(1 - e) * dy}px) scale(${0.94 + 0.06 * e})`;
+    }
+
+    window.__setSkin = (k) => { SKIN = L1.EDITORIAL_SKINS[k] || L1.EDITORIAL_SKINS.editorial_grid_dark; drawBg(); };
+    window.__setProps = (p) => { PROPS = Object.assign({}, PROPS, p || {}); rebuild(); window.__seek(0); };
+    window.__seek = function (t) {
+      anim(document.getElementById('kicker'), t, 0.0, 18);
+      (PROPS.items || []).forEach((it, i) => {
+        if (i > 0) anim(document.getElementById(`op-${i}`), t, (it.at || 0) - 0.22, 14);
+        anim(document.getElementById(`fc-${i}`), t, it.at || 0, 38);
+      });
+      const rAt = PROPS.resultAt || 8.0;
+      anim(document.getElementById('op-eq'), t, rAt - 0.20, 14);
+      anim(document.getElementById('res'), t, rAt, 42);
+    };
+    window.seek = window.__seek;
+    rebuild();
+    window.__seek(9.0);
+  </script>
+</body>
+</html>

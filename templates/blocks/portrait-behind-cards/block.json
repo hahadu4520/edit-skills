@@ -1,0 +1,45 @@
+{
+  "schema_version": "2.0",
+  "case_id": "010-portrait-behind-cards",
+  "module_id": "portrait_behind_cards",
+  "category": "portrait-overlay",
+  "info_pattern": "staged_points",
+  "dimension_tier": "2d",
+  "duration_sec": 8.0,
+  "social_layout": {
+    "mode": "portrait_overlay",
+    "aspect_ratios": ["3:4", "9:16", "16:9"],
+    "safe_zone": {
+      "bottom_subtitle_reserve_pct": 14,
+      "top_header_behind_person": true
+    }
+  },
+  "rules": [
+    "头顶大字必须走 RVM 人像前景抠像置顶，严禁在人像脑门上加黑阴影遮罩",
+    "卡片内只保留纯中文核心短词，严禁堆英文副标或长段点评",
+    "底部预留 14% 字幕安全区，L2 积木严禁自带硬编码字幕"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "rvmBehindText", "role": "头顶左右分列人像后置大字，避开头发遮挡", "timing_hint": "0.15-0.55s" },
+      { "name": "warmPaperCard", "role": "1-3 张暖白纸艺卡依次上滑弹入，当前项红框抬升高亮", "timing_hint": "0.25-7.5s" }
+    ],
+    "l2_module": {
+      "key": "portrait_behind_cards",
+      "name": "人像后置大字 + 底部三连高亮卡",
+      "voiceover_triggers": [
+        "开场破题抛出核心词（2026 AI短剧）",
+        "给出明确核心结论（开辟新道路 / 新爆款）",
+        "分步列举 2-3 个方法论要点"
+      ],
+      "props_schema": {
+        "titleLeft": "string (头顶左侧黑字，如 '破局')",
+        "titleRight": "string (头顶右侧红字，如 '思路')",
+        "cards": "Array<{num: string, title: string, at: number}> (0~3张纯中文卡片及出现秒数)",
+        "skin": "'editorial_grid_dark' | 'newcut_editorial'"
+      },
+      "skins": ["editorial_grid_dark", "newcut_editorial"]
+    }
+  },
+  "promotion_verdict": "promote_to_L1_and_L2"
+}

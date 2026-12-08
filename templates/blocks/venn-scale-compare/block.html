@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>L2 · venn-scale-compare（比例韦恩图 / 体量对比）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="stage"><canvas id="c" width="1080" height="1440"></canvas></div>
+  <script src="../../../shared/motion/primitives.js"></script>
+  <script>
+    const L1 = window.EditMotionL1;
+    let SKIN = L1.EDITORIAL_SKINS.editorial_grid_dark;
+    let PROPS = {
+      smallLabel: '已有短剧红海',
+      largeLabel: '传统影视大盘受众',
+      bypassLabel: '绕开红海 · 直达蓝海',
+      bypassAt: 2.2
+    };
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 1080, H = 1440;
+
+    function render(t) {
+      L1.drawGridDesk(ctx, W, H, SKIN);
+      const pBig = L1.easeOutBack(L1.seg(t, 0.2, 0.9));
+      const pSmall = L1.easeOutBack(L1.seg(t, 0.9, 1.5));
+      const pBy = L1.easeOutCubic(L1.seg(t, PROPS.bypassAt || 2.2, (PROPS.bypassAt || 2.2) + 1.0));
+
+      // Large universe circle (blue/gold ocean)
+      const lx = 570, ly = 640, lr = 360 * pBig;
+      if (lr > 2) {
+        ctx.save();
+        const g = ctx.createRadialGradient(lx - 80, ly - 80, 20, lx, ly, lr);
+        g.addColorStop(0, 'rgba(217, 155, 82, 0.34)');
+        g.addColorStop(1, 'rgba(217, 155, 82, 0.08)');
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255, 217, 152, 0.72)'; ctx.stroke();
+        ctx.fillStyle = '#FFF5DC';
+        ctx.font = '900 46px ' + SKIN.fontDisplay;
+        ctx.textAlign = 'center';
+        ctx.fillText(PROPS.largeLabel || '', lx + 30, ly - 100);
+        ctx.restore();
+      }
+
+      // Small red-ocean circle overlapping bottom-left
+      const sx = 285, sy = 760, sr = 148 * pSmall;
+      if (sr > 2) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(200, 62, 55, 0.32)';
+        ctx.beginPath(); ctx.arc(sx, sy, sr, 0, Math.PI * 2); ctx.fill();
+        ctx.lineWidth = 3; ctx.strokeStyle = SKIN.accentRed; ctx.stroke();
+        ctx.fillStyle = '#FFD4D0';
+        ctx.font = '900 32px ' + SKIN.fontDisplay;
+        ctx.textAlign = 'center';
+        ctx.fillText(PROPS.smallLabel || '', sx, sy + 10);
+        ctx.restore();
+      }
+
+      // Golden bypass arc
+      if (pBy > 0) {
+        ctx.save();
+        ctx.strokeStyle = SKIN.accentGoldHi;
+        ctx.lineWidth = 7;
+        ctx.setLineDash([16, 12]);
+        ctx.beginPath();
+        const steps = Math.max(2, Math.floor(40 * pBy));
+        for (let i = 0; i <= steps; i++) {
+          const u = i / 40;
+          const x = (1 - u) * (1 - u) * 160 + 2 * (1 - u) * u * 310 + u * u * 640;
+          const y = (1 - u) * (1 - u) * 980 + 2 * (1 - u) * u * 440 + u * u * 670;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Bypass pill
+        ctx.setLineDash([]);
+        ctx.globalAlpha = pBy;
+        L1.drawRoundRect(ctx, W / 2 - 230, 1060, 460, 74, 37);
+        ctx.fillStyle = SKIN.cardActiveBg;
+        ctx.fill();
+        ctx.fillStyle = SKIN.accentRed;
+        ctx.font = '900 34px ' + SKIN.fontDisplay;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(PROPS.bypassLabel || '', W / 2, 1098);
+        ctx.restore();
+      }
+    }
+
+    window.__setSkin = (k) => { SKIN = L1.EDITORIAL_SKINS[k] || L1.EDITORIAL_SKINS.editorial_grid_dark; };
+    window.__setProps = (p) => { PROPS = Object.assign({}, PROPS, p || {}); };
+    window.__seek = render;
+    window.seek = render;
+    render(4.5);
+  </script>
+</body>
+</html>

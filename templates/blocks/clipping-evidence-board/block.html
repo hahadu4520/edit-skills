@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>L2 · clipping-evidence-board（真实报道/教程剪报板）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    canvas#bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .paper {
+      position: absolute; left: 4.5%; top: 5.5%; width: 70%; height: 59%;
+      background: #F4EFE6; border-radius: 18px; padding: 24px 24px 20px;
+      box-shadow: 0 24px 56px rgba(0,0,0,0.52); border: 1.5px solid rgba(255,255,255,0.5);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .paper-top { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid rgba(30,34,43,0.12); padding-bottom: 12px; }
+    .kicker { background: #1E222B; color: #F7F3EA; font-size: 20px; font-weight: 900; padding: 6px 16px; border-radius: 8px; }
+    .img-wrap { position: relative; flex: 1; border-radius: 12px; overflow: hidden; background: #FFFFFF; border: 1px solid rgba(30,34,43,0.1); }
+    .img-wrap img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+    .blur-box { position: absolute; backdrop-filter: blur(12px); background: rgba(220,220,220,0.45); border-radius: 4px; }
+    canvas#annot { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .metrics {
+      position: absolute; left: 4.5%; right: 4.5%; top: 68.5%;
+      display: grid; gap: 16px;
+    }
+    .mcard {
+      background: #F4EFE6; border-radius: 18px; padding: 18px 22px;
+      box-shadow: 0 14px 32px rgba(0,0,0,0.36); opacity: 0;
+    }
+    .mlabel { font-size: 20px; color: #7C7366; font-weight: 800; margin-bottom: 6px; }
+    .mval { font-size: 36px; font-weight: 900; color: #1E222B; }
+    .mval.red { color: #C83E37; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="bg" width="1080" height="1440"></canvas>
+    <div id="paper" class="paper">
+      <div class="paper-top"><span id="kicker" class="kicker">真实报道原文裁切</span></div>
+      <div id="imgWrap" class="img-wrap">
+        <img id="clipImg" style="display:none" />
+        <canvas id="annot" width="700" height="720"></canvas>
+      </div>
+    </div>
+    <div id="metrics" class="metrics"></div>
+  </div>
+  <script src="../../../shared/motion/primitives.js"></script>
+  <script>
+    const L1 = window.EditMotionL1;
+    let SKIN = L1.EDITORIAL_SKINS.editorial_grid_dark;
+    let PROPS = {
+      kicker: '真实报道原文裁切',
+      imageSrc: '',
+      blurBoxes: [],
+      highlight: { x: 80, y: 210, w: 340, h: 28, at: 0.9 },
+      circle: { cx: 480, cy: 76, rx: 145, ry: 34, at: 1.3 },
+      metrics: [
+        { label: '海外增长', value: '1,200W+', accent: true, at: 1.8 },
+        { label: '二创切片', value: '1,100W+', at: 2.1 },
+        { label: '社媒互动', value: '700W+', at: 2.4 }
+      ]
+    };
+
+    function drawBg() {
+      const c = document.getElementById('bg');
+      L1.drawGridDesk(c.getContext('2d'), c.width, c.height, SKIN);
+    }
+
+    function rebuild() {
+      drawBg();
+      document.getElementById('kicker').textContent = PROPS.kicker || '';
+      const img = document.getElementById('clipImg');
+      if (PROPS.imageSrc) { img.src = PROPS.imageSrc; img.style.display = 'block'; }
+      const wrap = document.getElementById('imgWrap');
+      wrap.querySelectorAll('.blur-box').forEach((n) => n.remove());
+      (PROPS.blurBoxes || []).forEach((b) => {
+        const d = document.createElement('div');
+        d.className = 'blur-box';
+        d.style.left = b.x + '%'; d.style.top = b.y + '%';
+        d.style.width = b.w + '%'; d.style.height = b.h + '%';
+        wrap.appendChild(d);
+      });
+      const mWrap = document.getElementById('metrics');
+      const ms = PROPS.metrics || [];
+      mWrap.style.gridTemplateColumns = `repeat(${Math.max(1, ms.length)}, 1fr)`;
+      mWrap.innerHTML = ms.map((m, i) => `
+        <div id="mc-${i}" class="mcard">
+          <div class="mlabel">• ${m.label}</div>
+          <div class="mval ${m.accent ? 'red' : ''}">${m.value}</div>
+        </div>
+      `).join('');
+    }
+
+    window.__setSkin = (k) => { SKIN = L1.EDITORIAL_SKINS[k] || L1.EDITORIAL_SKINS.editorial_grid_dark; drawBg(); };
+    window.__setProps = (p) => { PROPS = Object.assign({}, PROPS, p || {}); rebuild(); window.__seek(0); };
+    window.__seek = function (t) {
+      const pCard = L1.easeOutCubic(L1.seg(t, 0.0, 0.45));
+      const paper = document.getElementById('paper');
+      paper.style.opacity = pCard;
+      paper.style.transform = `translateY(${(1 - pCard) * 28}px) rotate(-1.2deg)`;
+
+      const ac = document.getElementById('annot');
+      const actx = ac.getContext('2d');
+      actx.clearRect(0, 0, ac.width, ac.height);
+      if (PROPS.highlight) {
+        const h = PROPS.highlight;
+        L1.drawHighlightSweep(actx, h.x, h.y, h.w, h.h, L1.seg(t, h.at || 0.8, (h.at || 0.8) + 0.55));
+      }
+      if (PROPS.circle) {
+        const ci = PROPS.circle;
+        L1.drawHandCircle(actx, ci.cx, ci.cy, ci.rx, ci.ry, L1.seg(t, ci.at || 1.2, (ci.at || 1.2) + 0.60));
+      }
+      (PROPS.metrics || []).forEach((m, i) => {
+        const el = document.getElementById(`mc-${i}`);
+        if (!el) return;
+        const p = L1.easeOutBack(L1.seg(t, m.at || 1.8, (m.at || 1.8) + 0.36));
+        el.style.opacity = L1.seg(t, m.at || 1.8, (m.at || 1.8) + 0.16);
+        el.style.transform = `translateY(${(1 - p) * 26}px)`;
+      });
+    };
+    window.seek = window.__seek;
+    rebuild();
+    window.__seek(3.5);
+  </script>
+</body>
+</html>

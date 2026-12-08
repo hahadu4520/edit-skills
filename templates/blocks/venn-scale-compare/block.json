@@ -1,0 +1,40 @@
+{
+  "schema_version": "2.0",
+  "case_id": "016-venn-scale-compare",
+  "module_id": "venn_scale_compare",
+  "category": "explainer-module",
+  "info_pattern": "scale_and_bypass",
+  "dimension_tier": "2d",
+  "duration_sec": 7.5,
+  "social_layout": {
+    "mode": "full_cutaway",
+    "aspect_ratios": ["3:4", "16:9"],
+    "safe_zone": { "bottom_subtitle_reserve_pct": 14 }
+  },
+  "rules": [
+    "用悬殊面积圆圈直观呈现「小盘红海 vs 更大内容蓝海」，并用箭头虚线标出绕行路径",
+    "只保留纯中文核心标签，零多余小字"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "drawGridDesk", "role": "深灰网格桌面", "timing_hint": "0.0-7.5s" },
+      { "name": "pathDraw", "role": "金色绕行曲线箭头绕开红海直达蓝海", "timing_hint": "2.6-4.5s" }
+    ],
+    "l2_module": {
+      "key": "venn_scale_compare",
+      "name": "比例韦恩图 / 体量对比与绕行红海",
+      "voiceover_triggers": [
+        "细分盘子 vs 传统大盘体量对比",
+        "绕开红海、切入非重叠大盘受众"
+      ],
+      "props_schema": {
+        "smallLabel": "string (小盘名称，如 '已有短剧红海')",
+        "largeLabel": "string (大盘名称，如 '传统影视大盘受众')",
+        "bypassLabel": "string (绕行策略短语，如 '直接绕行切入蓝海')",
+        "bypassAt": "number (绕行路径动画起点秒数)"
+      },
+      "skins": ["editorial_grid_dark", "newcut_editorial"]
+    }
+  },
+  "promotion_verdict": "promote_to_L1_and_L2"
+}

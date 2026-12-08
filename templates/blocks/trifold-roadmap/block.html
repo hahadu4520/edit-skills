@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>L2 · trifold-roadmap（三折战略地图）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="stage"><canvas id="c" width="1080" height="1440"></canvas></div>
+  <script src="../../../shared/motion/primitives.js"></script>
+  <script>
+    const L1 = window.EditMotionL1;
+    let SKIN = L1.EDITORIAL_SKINS.editorial_grid_dark;
+    let PROPS = {
+      kicker: '三大破局路径地图',
+      nodes: [
+        { num: '01', title: '切入大 IP 受众', tag: '绕开红海', at: 0.7 },
+        { num: '02', title: '电影级画面质感', tag: '降维打击', at: 1.9 },
+        { num: '03', title: '社媒自然流裂变', tag: '三重热点', at: 3.1 }
+      ]
+    };
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 1080, H = 1440;
+
+    function render(t) {
+      L1.drawGridDesk(ctx, W, H, SKIN);
+      const pMap = L1.easeOutCubic(L1.seg(t, 0.0, 0.55));
+
+      // Top kicker
+      ctx.save();
+      ctx.globalAlpha = pMap;
+      L1.drawRoundRect(ctx, W / 2 - 190, 96, 380, 56, 28);
+      ctx.fillStyle = 'rgba(217, 155, 82, 0.16)';
+      ctx.fill();
+      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = 'rgba(217, 155, 82, 0.58)';
+      ctx.stroke();
+      ctx.fillStyle = SKIN.accentGoldHi;
+      ctx.font = '900 28px ' + SKIN.fontDisplay;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(PROPS.kicker || '分步路径地图', W / 2, 124);
+      ctx.restore();
+
+      // Trifold parchment board (3 folded panels)
+      const bx = 66, by = 200, bw = 948, bh = 950;
+      ctx.save();
+      ctx.globalAlpha = pMap;
+      ctx.translate(0, (1 - pMap) * 32);
+      L1.drawWarmCard(ctx, bx, by, bw, bh, { skin: SKIN, radius: 28, fill: '#EAE0CC' });
+
+      // Two subtle vertical fold creases
+      for (const fx of [bx + bw / 3, bx + (bw * 2) / 3]) {
+        const g = ctx.createLinearGradient(fx - 18, 0, fx + 18, 0);
+        g.addColorStop(0, 'rgba(30,34,43,0)');
+        g.addColorStop(0.5, 'rgba(30,34,43,0.09)');
+        g.addColorStop(1, 'rgba(30,34,43,0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(fx - 18, by + 16, 36, bh - 32);
+      }
+
+      // Dashed red route connecting the 3 nodes
+      const pts = [
+        { x: 250, y: 400 },
+        { x: 540, y: 675 },
+        { x: 820, y: 950 }
+      ];
+      const pLine1 = L1.easeOutCubic(L1.seg(t, 1.1, 1.9));
+      const pLine2 = L1.easeOutCubic(L1.seg(t, 2.3, 3.1));
+      ctx.save();
+      ctx.setLineDash([14, 12]);
+      ctx.lineWidth = 6;
+      ctx.strokeStyle = SKIN.accentRed;
+      ctx.lineCap = 'round';
+      if (pLine1 > 0) {
+        ctx.beginPath();
+        ctx.moveTo(pts[0].x, pts[0].y);
+        ctx.lineTo(L1.lerp(pts[0].x, pts[1].x, pLine1), L1.lerp(pts[0].y, pts[1].y, pLine1));
+        ctx.stroke();
+      }
+      if (pLine2 > 0) {
+        ctx.beginPath();
+        ctx.moveTo(pts[1].x, pts[1].y);
+        ctx.lineTo(L1.lerp(pts[1].x, pts[2].x, pLine2), L1.lerp(pts[1].y, pts[2].y, pLine2));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // 3 Step Nodes
+      (PROPS.nodes || []).slice(0, 3).forEach((n, i) => {
+        const p = L1.easeOutBack(L1.seg(t, n.at || (0.6 + i * 1.1), (n.at || (0.6 + i * 1.1)) + 0.42));
+        const op = L1.seg(t, n.at || (0.6 + i * 1.1), (n.at || (0.6 + i * 1.1)) + 0.18);
+        if (op <= 0) return;
+        const pt = pts[i];
+        ctx.save();
+        ctx.globalAlpha = op;
+        ctx.translate(pt.x, pt.y + (1 - p) * 26);
+        const cw = 430, ch = 166;
+        const ox = i === 0 ? -140 : (i === 1 ? -215 : -290);
+        const oy = -83;
+        L1.drawWarmCard(ctx, ox, oy, cw, ch, { skin: SKIN, radius: 22, active: i === 2, fill: '#FFFDF8' });
+
+        // Number pill
+        L1.drawRoundRect(ctx, ox + 24, oy + 24, 68, 38, 19);
+        ctx.fillStyle = i === 2 ? SKIN.accentRed : SKIN.ink;
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 22px ' + SKIN.fontNum;
+        ctx.textAlign = 'center';
+        ctx.fillText(n.num || ('0' + (i + 1)), ox + 58, oy + 44);
+
+        if (n.tag) {
+          L1.drawRoundRect(ctx, ox + 106, oy + 24, 136, 38, 19);
+          ctx.fillStyle = 'rgba(200, 62, 55, 0.12)';
+          ctx.fill();
+          ctx.fillStyle = SKIN.accentRed;
+          ctx.font = '800 21px ' + SKIN.fontDisplay;
+          ctx.fillText(n.tag, ox + 174, oy + 44);
+        }
+
+        ctx.fillStyle = SKIN.ink;
+        ctx.font = '900 40px ' + SKIN.fontDisplay;
+        ctx.textAlign = 'left';
+        ctx.fillText(n.title || '', ox + 26, oy + 114);
+        ctx.restore();
+      });
+
+      ctx.restore();
+    }
+
+    window.__setSkin = (k) => { SKIN = L1.EDITORIAL_SKINS[k] || L1.EDITORIAL_SKINS.editorial_grid_dark; };
+    window.__setProps = (p) => { PROPS = Object.assign({}, PROPS, p || {}); };
+    window.__seek = render;
+    window.seek = render;
+    render(4.5);
+  </script>
+</body>
+</html>

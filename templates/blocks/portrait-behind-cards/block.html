@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>L2 · portrait-behind-cards（人像后置大字 + 底部高亮卡）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: transparent; font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    .bg-demo { position: absolute; inset: 0; background: linear-gradient(180deg, #E8E4DA 0%, #D9D2C5 100%); }
+    body.transparent-mode .bg-demo { display: none; }
+    .header {
+      position: absolute; left: 0; right: 0; top: 2.6%; padding: 0 5.2%;
+      display: flex; justify-content: space-between; align-items: baseline; opacity: 0;
+    }
+    .h-left { font-size: min(12.6vw, 138px); font-weight: 900; color: #1E222B; line-height: 1; text-shadow: 0 10px 26px rgba(20,18,16,0.16); }
+    .h-right { font-size: min(12.6vw, 138px); font-weight: 900; color: #C83E37; line-height: 1; text-shadow: 0 10px 26px rgba(20,18,16,0.18); }
+    .cards {
+      position: absolute; left: 4%; right: 4%; bottom: 14.5%;
+      display: grid; gap: 16px;
+    }
+    .card {
+      background: rgba(247, 243, 234, 0.95); border: 1.5px solid rgba(30, 34, 43, 0.14);
+      border-radius: 20px; padding: 20px 20px; box-shadow: 0 12px 28px rgba(15, 20, 30, 0.24);
+      display: flex; flex-direction: column; justify-content: center; gap: 10px; opacity: 0;
+    }
+    .card.active {
+      background: #FFFDF8; border: 2.5px solid #C83E37;
+      box-shadow: 0 14px 32px rgba(200, 62, 55, 0.34);
+    }
+    .num {
+      display: inline-block; align-self: flex-start;
+      font-family: "Inter-SemiBold", "Inter", sans-serif; font-size: 21px; font-weight: 700;
+      padding: 3px 12px; border-radius: 99px; background: #1E222B; color: #F7F3EA;
+    }
+    .card.active .num { background: #C83E37; color: #FFFFFF; }
+    .ctitle { font-size: min(3.1vw, 33px); font-weight: 900; color: #1E222B; line-height: 1.15; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="bg-demo"></div>
+    <div id="header" class="header">
+      <span id="hLeft" class="h-left">破局</span>
+      <span id="hRight" class="h-right">思路</span>
+    </div>
+    <div id="cards" class="cards"></div>
+  </div>
+  <script src="../../../shared/motion/primitives.js"></script>
+  <script>
+    const L1 = window.EditMotionL1;
+    let PROPS = {
+      titleLeft: '破局',
+      titleRight: '思路',
+      transparent: false,
+      cards: [
+        { num: '01', title: '现有影视受众', at: 0.25 },
+        { num: '02', title: '验证题材手法', at: 2.60 },
+        { num: '03', title: 'AI 产出新内容', at: 5.20 }
+      ]
+    };
+
+    function rebuild() {
+      document.body.classList.toggle('transparent-mode', !!PROPS.transparent);
+      document.getElementById('hLeft').textContent = PROPS.titleLeft || '';
+      document.getElementById('hRight').textContent = PROPS.titleRight || '';
+      const wrap = document.getElementById('cards');
+      const items = PROPS.cards || [];
+      wrap.style.gridTemplateColumns = `repeat(${Math.max(1, items.length)}, 1fr)`;
+      wrap.innerHTML = items.map((c, i) => `
+        <div id="card-${i}" class="card">
+          <span class="num">${c.num || ('0' + (i + 1))}</span>
+          <div class="ctitle">${c.title || ''}</div>
+        </div>
+      `).join('');
+    }
+
+    window.__setSkin = () => {};
+    window.__setProps = (p) => { PROPS = Object.assign({}, PROPS, p || {}); rebuild(); window.__seek(0); };
+    window.__seek = function (t) {
+      const ph = L1.easeOutCubic(L1.seg(t, 0.12, 0.50));
+      const hdr = document.getElementById('header');
+      hdr.style.opacity = ph;
+      hdr.style.transform = `translateY(${(1 - ph) * 28}px)`;
+
+      const items = PROPS.cards || [];
+      let activeIdx = -1;
+      items.forEach((c, i) => { if (t >= (c.at || 0)) activeIdx = i; });
+      items.forEach((c, i) => {
+        const el = document.getElementById(`card-${i}`);
+        if (!el) return;
+        const p = L1.easeOutCubic(L1.seg(t, c.at || 0, (c.at || 0) + 0.32));
+        const isAct = i === activeIdx;
+        el.classList.toggle('active', isAct);
+        el.style.opacity = p;
+        el.style.transform = `translateY(${(1 - p) * 28 - (isAct ? 8 : 0)}px)`;
+      });
+    };
+    window.seek = window.__seek;
+    rebuild();
+    window.__seek(6.0);
+  </script>
+</body>
+</html>

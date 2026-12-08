@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>L2 · tearpaper-contrast-reveal（冷暖撕纸反转对比）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="stage"><canvas id="c" width="1080" height="1440"></canvas></div>
+  <script src="../../../shared/motion/primitives.js"></script>
+  <script>
+    const L1 = window.EditMotionL1;
+    let SKIN = L1.EDITORIAL_SKINS.editorial_grid_dark;
+    let PROPS = {
+      oldTag: '旧路径 · 退暗跳过',
+      oldTitle: '传统霸总狗血套路',
+      newTag: '新聚光灯 · 破局受众',
+      newTitle: '全球验证的超级大 IP',
+      revealAt: 1.6
+    };
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 1080, H = 1440;
+
+    function render(t) {
+      L1.drawGridDesk(ctx, W, H, SKIN);
+      const pOld = L1.easeOutCubic(L1.seg(t, 0.0, 0.45));
+      const pRev = L1.easeOutCubic(L1.seg(t, PROPS.revealAt || 1.6, (PROPS.revealAt || 1.6) + 0.55));
+
+      // Top cold card (dims down when new reveals)
+      ctx.save();
+      ctx.globalAlpha = pOld * (1 - 0.48 * pRev);
+      ctx.translate(0, (1 - pOld) * 28);
+      L1.drawWarmCard(ctx, 74, 150, 932, 420, { skin: SKIN, radius: 28, fill: '#2B3440' });
+      L1.drawRoundRect(ctx, 114, 196, 260, 44, 22);
+      ctx.fillStyle = 'rgba(125, 147, 150, 0.28)';
+      ctx.fill();
+      ctx.fillStyle = '#B8C7CC';
+      ctx.font = '800 23px ' + SKIN.fontDisplay;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(PROPS.oldTag || '', 244, 218);
+      ctx.fillStyle = '#E2E8F0';
+      ctx.font = '900 54px ' + SKIN.fontDisplay;
+      ctx.textAlign = 'left';
+      ctx.fillText(PROPS.oldTitle || '', 114, 340);
+      ctx.restore();
+
+      // Jagged torn paper divider
+      if (pRev > 0) {
+        ctx.save();
+        ctx.globalAlpha = pRev;
+        ctx.beginPath();
+        const yMid = 626;
+        ctx.moveTo(74, yMid);
+        for (let x = 74; x <= 1006; x += 36) {
+          ctx.lineTo(x, yMid + ((Math.floor(x / 36) % 2 === 0) ? -14 : 14));
+        }
+        ctx.strokeStyle = SKIN.accentGoldHi;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        // Warm spotlight card below
+        ctx.translate(0, (1 - pRev) * 44);
+        L1.drawWarmCard(ctx, 74, 680, 932, 480, { skin: SKIN, radius: 28, active: true, fill: '#FFFDF8' });
+        L1.drawRoundRect(ctx, 114, 730, 290, 46, 23);
+        ctx.fillStyle = SKIN.accentRed;
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 23px ' + SKIN.fontDisplay;
+        ctx.textAlign = 'center';
+        ctx.fillText(PROPS.newTag || '', 259, 753);
+
+        ctx.fillStyle = SKIN.ink;
+        ctx.font = '900 58px ' + SKIN.fontDisplay;
+        ctx.textAlign = 'left';
+        ctx.fillText(PROPS.newTitle || '', 114, 886);
+        ctx.restore();
+      }
+    }
+
+    window.__setSkin = (k) => { SKIN = L1.EDITORIAL_SKINS[k] || L1.EDITORIAL_SKINS.editorial_grid_dark; };
+    window.__setProps = (p) => { PROPS = Object.assign({}, PROPS, p || {}); };
+    window.__seek = render;
+    window.seek = render;
+    render(3.2);
+  </script>
+</body>
+</html>

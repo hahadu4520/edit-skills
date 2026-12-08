@@ -1,0 +1,49 @@
+{
+  "schema_version": "2.0",
+  "case_id": "012-clipping-evidence-board",
+  "module_id": "clipping_evidence_board",
+  "category": "explainer-module",
+  "info_pattern": "factual_evidence",
+  "dimension_tier": "2d",
+  "duration_sec": 5.0,
+  "social_layout": {
+    "mode": "full_cutaway",
+    "aspect_ratios": ["3:4", "16:9"],
+    "safe_zone": {
+      "bottom_subtitle_reserve_pct": 14,
+      "mascot_slot": "right_side_enter_t_0"
+    }
+  },
+  "rules": [
+    "报道/教程截图中的敏感词与外网平台名必须通过 blur_boxes[] 打马赛克或预处理打码",
+    "右侧动态小人默认 enter_t=0.0 首帧即在场，用动作切换表达惊讶/赞叹",
+    "底部数据卡只留纯中文 + 核心数字"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "drawGridDesk", "role": "深灰网格桌面", "timing_hint": "0.0-5.0s" },
+      { "name": "drawHighlightSweep", "role": "报道原件荧光绿扫笔高亮", "timing_hint": "0.8-1.6s" },
+      { "name": "drawHandCircle", "role": "手绘红圈圈出核心数据/关键词", "timing_hint": "1.2-2.0s" },
+      { "name": "warmPaperCard", "role": "底部 2-3 张数据/背书卡依次弹出", "timing_hint": "2.0-4.0s" }
+    ],
+    "l2_module": {
+      "key": "clipping_evidence_board",
+      "name": "真实报道/教程剪报板（划线 + 红圈 + 打码槽）",
+      "voiceover_triggers": [
+        "事实性体量冲击（如 3,000 万曝光）",
+        "媒体报道或海外大咖评论背书",
+        "作者过往教程/实证原件展示"
+      ],
+      "props_schema": {
+        "kicker": "string (左上小黑签，如 '真实报道原文裁切')",
+        "imageSrc": "string (报道或教程原件图片 URI)",
+        "blurBoxes": "Array<{x:number,y:number,w:number,h:number}> (百分比坐标敏感词/平台名打码区)",
+        "highlight": "{x:number,y:number,w:number,h:number,at:number} (荧光绿划线区)",
+        "circle": "{cx:number,cy:number,rx:number,ry:number,at:number} (手绘红圈区)",
+        "metrics": "Array<{label:string,value:string,accent?:boolean,at:number}> (底部 2-3 张纯中文指标卡)"
+      },
+      "skins": ["editorial_grid_dark", "newcut_editorial"]
+    }
+  },
+  "promotion_verdict": "promote_to_L1_and_L2"
+}

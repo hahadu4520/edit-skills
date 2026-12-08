@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>L2 · step-momentum-tower（三级阶梯势能塔）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="stage"><canvas id="c" width="1080" height="1440"></canvas></div>
+  <script src="../../../shared/motion/primitives.js"></script>
+  <script>
+    const L1 = window.EditMotionL1;
+    let SKIN = L1.EDITORIAL_SKINS.editorial_grid_dark;
+    let PROPS = {
+      steps: [
+        { num: '01', title: '哈利波特超级大 IP', badge: '流量底座', at: 0.6 },
+        { num: '02', title: 'AI 视频技术热点', badge: '风口加成', at: 2.8 },
+        { num: '03', title: 'AI × 电影级质感', badge: '口碑引爆', at: 5.2 }
+      ]
+    };
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 1080, H = 1440;
+
+    function render(t) {
+      L1.drawGridDesk(ctx, W, H, SKIN);
+      const layout = [
+        { x: 66,  y: 830, w: 600, h: 146 },
+        { x: 230, y: 610, w: 600, h: 146 },
+        { x: 394, y: 390, w: 620, h: 152 }
+      ];
+      (PROPS.steps || []).slice(0, 3).forEach((st, i) => {
+        const box = layout[i];
+        const t0 = st.at || (0.6 + i * 2.2);
+        const e = L1.easeOutBack(L1.seg(t, t0, t0 + 0.45));
+        const op = L1.seg(t, t0, t0 + 0.20);
+        if (op <= 0) return;
+
+        ctx.save();
+        ctx.globalAlpha = op;
+        ctx.translate(0, (1 - e) * 34);
+        L1.drawWarmCard(ctx, box.x, box.y, box.w, box.h, { skin: SKIN, radius: 24, active: i === 2 });
+
+        // Number badge
+        L1.drawRoundRect(ctx, box.x + 26, box.y + box.h / 2 - 26, 60, 52, 16);
+        ctx.fillStyle = i === 2 ? SKIN.accentRed : SKIN.ink;
+        ctx.fill();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '700 26px ' + SKIN.fontNum;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(st.num || ('0' + (i + 1)), box.x + 56, box.y + box.h / 2);
+
+        // Title
+        ctx.fillStyle = SKIN.ink;
+        ctx.font = '900 38px ' + SKIN.fontDisplay;
+        ctx.textAlign = 'left';
+        ctx.fillText(st.title || '', box.x + 106, box.y + box.h / 2);
+
+        // Right pill
+        if (st.badge) {
+          const pw = 136;
+          L1.drawRoundRect(ctx, box.x + box.w - pw - 24, box.y + box.h / 2 - 22, pw, 44, 22);
+          ctx.fillStyle = i === 2 ? 'rgba(200,62,55,0.14)' : 'rgba(30,34,43,0.08)';
+          ctx.fill();
+          ctx.fillStyle = i === 2 ? SKIN.accentRed : SKIN.muted;
+          ctx.font = '800 22px ' + SKIN.fontDisplay;
+          ctx.textAlign = 'center';
+          ctx.fillText(st.badge, box.x + box.w - pw / 2 - 24, box.y + box.h / 2);
+        }
+        ctx.restore();
+      });
+    }
+
+    window.__setSkin = (k) => { SKIN = L1.EDITORIAL_SKINS[k] || L1.EDITORIAL_SKINS.editorial_grid_dark; };
+    window.__setProps = (p) => { PROPS = Object.assign({}, PROPS, p || {}); };
+    window.__seek = render;
+    window.seek = render;
+    render(7.0);
+  </script>
+</body>
+</html>

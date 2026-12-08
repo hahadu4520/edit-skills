@@ -15,6 +15,7 @@
 | 横版课程剪辑 | `course-landscape-edit` | 讲课、教程，带操作录屏和提示词 | 16:9 课程视频：左课件/录屏/动效卡 + 右人像小窗、开场效果对比、顶部章节进度条、中英双语字幕 |
 | vlog 卡点剪辑（△ 试用） | `vlog-beat-edit` | 旅行、日常的手机素材，想要 ins 感快剪开头 | 9:16 vlog 开头：钩子停在前奏、落点后每半拍硬切、细衬线英文大标题（可字在人后）、原片色调；配乐现场合成或用你的歌测节拍。另有「城市电影感」模板：按素材之间的关系排一座城市的风景人文；「拼贴清单开场」模板：团建、朋友出游，定格拼贴 + 地点清单快闪 + 致谢卡 |
 | 竖版实操教程 | `tutorial-portrait-edit` | 软件操作、AI 工具教程，沿用 Vlog＋Agent 第六版风格 | 3:4 视频、真实录屏、下方满宽人像两侧虚化、右下圆窗、双语字幕和蓝色步骤标签 |
+| 动效口播拆解剪辑 | `motion-koubo-edit` | AI/商业案例拆解、爆款复盘与方法论口播 | 3:4 深灰网格桌面 × 暖白纯中文纸艺卡 + RVM 人像后置大字 + 9 块跨风格 L2 积木 + 一镜一文件增量渲染 + L3 统一 SRT 双语字幕 |
 
 每个风格的样片截图和详细说明，见各自目录里的 README：[style-deconstruct](plugins/style-deconstruct/skills/style-deconstruct/README.md) · [financial-explainer-edit](plugins/financial-explainer-edit/skills/financial-explainer-edit/README.md) · [koubo-edit](plugins/koubo-edit/skills/koubo-edit/README.md) · [pixel-edit](plugins/pixel-edit/skills/pixel-edit/README.md) · [course-landscape-edit](plugins/course-landscape-edit/skills/course-landscape-edit/README.md) · [vlog-beat-edit](plugins/vlog-beat-edit/skills/vlog-beat-edit/README.md) · [tutorial-portrait-edit](plugins/tutorial-portrait-edit/skills/tutorial-portrait-edit/README.md)。
 

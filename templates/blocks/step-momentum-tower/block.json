@@ -1,0 +1,41 @@
+{
+  "schema_version": "2.0",
+  "case_id": "017-step-momentum-tower",
+  "module_id": "step_momentum_tower",
+  "category": "explainer-module",
+  "info_pattern": "layered_momentum",
+  "dimension_tier": "2d",
+  "duration_sec": 10.0,
+  "social_layout": {
+    "mode": "full_cutaway",
+    "aspect_ratios": ["3:4", "16:9"],
+    "safe_zone": {
+      "bottom_subtitle_reserve_pct": 14,
+      "mascot_slot": "parabolic_3hop_top_surfaces"
+    }
+  },
+  "rules": [
+    "三层错落台阶由下至上依次亮起，每层含序号 + 纯中文标题 + 短标签",
+    "配透明底单级跳小人（07_stepup）用 L1 parabolicHop 复播 3 次精准登顶，登顶后切 04_cheer 欢呼"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "drawGridDesk", "role": "深灰网格桌面", "timing_hint": "0.0-10.0s" },
+      { "name": "warmPaperCard", "role": "三级错落磨砂阶梯板依次升起", "timing_hint": "0.5-6.5s" },
+      { "name": "parabolicHop", "role": "小人抛物线单跳复播登顶轨迹坐标输出", "timing_hint": "1.2-7.5s" }
+    ],
+    "l2_module": {
+      "key": "step_momentum_tower",
+      "name": "三级阶梯势能塔（+ 小人抛物线连跳登顶）",
+      "voiceover_triggers": [
+        "三重热点/红利叠加激发势能",
+        "能力三连跳、阶梯式增长模型"
+      ],
+      "props_schema": {
+        "steps": "Array<{num:string, title:string, badge:string, at:number}> (由下到上 3 层台阶)"
+      },
+      "skins": ["editorial_grid_dark", "newcut_editorial"]
+    }
+  },
+  "promotion_verdict": "promote_to_L1_and_L2"
+}

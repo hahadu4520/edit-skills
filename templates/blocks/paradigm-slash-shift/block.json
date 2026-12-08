@@ -1,0 +1,45 @@
+{
+  "schema_version": "2.0",
+  "case_id": "018-paradigm-slash-shift",
+  "module_id": "paradigm_slash_shift",
+  "category": "explainer-module",
+  "info_pattern": "paradigm_shift",
+  "dimension_tier": "2d",
+  "duration_sec": 6.8,
+  "social_layout": {
+    "mode": "full_cutaway",
+    "aspect_ratios": ["3:4", "16:9"],
+    "safe_zone": {
+      "bottom_subtitle_reserve_pct": 14,
+      "mascot_slot": "right_side_enter_t_0"
+    }
+  },
+  "rules": [
+    "旧模式卡片先登场、红线划除后退景变淡，紧接新范式金卡飞入居中定性",
+    "右侧小人默认首帧即在场（01_think → 04_cheer），禁止无意义悬浮长句"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "drawGridDesk", "role": "深灰网格桌面", "timing_hint": "0.0-6.8s" },
+      { "name": "warmPaperCard", "role": "旧模式卡划除退景 + 新范式金卡弹入", "timing_hint": "0.2-5.5s" }
+    ],
+    "l2_module": {
+      "key": "paradigm_slash_shift",
+      "name": "旧范式划除 + 新范式金卡飞入",
+      "voiceover_triggers": [
+        "这不是传统 XX，而是开辟了全新模式",
+        "淘汰旧方法，定义新范式"
+      ],
+      "props_schema": {
+        "oldTitle": "string (被划除的旧模式，如 '传统 AI 短剧')",
+        "newKicker": "string (如 '全新内容范式')",
+        "newTitle": "string (如 'AI 短剧新范式')",
+        "pills": "Array<string> (3个纯中文特质胶囊)",
+        "slashAt": "number (划除秒数)",
+        "shiftAt": "number (新范式飞入秒数)"
+      },
+      "skins": ["editorial_grid_dark", "newcut_editorial"]
+    }
+  },
+  "promotion_verdict": "promote_to_L1_and_L2"
+}

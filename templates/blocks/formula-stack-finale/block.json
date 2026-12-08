@@ -1,0 +1,45 @@
+{
+  "schema_version": "2.0",
+  "case_id": "014-formula-stack-finale",
+  "module_id": "formula_stack_finale",
+  "category": "explainer-module",
+  "info_pattern": "formula_summary",
+  "dimension_tier": "2d",
+  "duration_sec": 9.5,
+  "social_layout": {
+    "mode": "full_cutaway",
+    "aspect_ratios": ["3:4", "16:9"],
+    "safe_zone": {
+      "bottom_subtitle_reserve_pct": 14,
+      "mascot_slot": "result_banner_right"
+    }
+  },
+  "rules": [
+    "纯中文三要素叠加（01 + 02 + 03 = 终局金标），严禁在卡片内加英文副标",
+    "最后结果金框点亮时可叠加 04_cheer 动态欢呼小人"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "drawGridDesk", "role": "深灰网格桌面", "timing_hint": "0.0-9.5s" },
+      { "name": "warmPaperCard", "role": "三张纯中文要素卡逐行弹簧飞入", "timing_hint": "0.45-7.2s" }
+    ],
+    "l2_module": {
+      "key": "formula_stack_finale",
+      "name": "终局爆款公式板（01 + 02 + 03 = 金标）",
+      "voiceover_triggers": [
+        "结尾核心方法论公式收敛（A + B + C = 结果）",
+        "总结成功要素组合"
+      ],
+      "props_schema": {
+        "kicker": "string (顶部胶囊，如 'AI 短剧 · 终局爆款公式')",
+        "items": "Array<{num:string, title:string, red?:boolean, at:number}> (3个要素)",
+        "resultKicker": "string (金框小标，如 '小团队 · 个体创作者的新机会')",
+        "resultPrefix": "string (如 '做出 ')",
+        "resultHighlight": "string (金色大字，如 '下一个新爆款')",
+        "resultAt": "number (金框弹出秒数)"
+      },
+      "skins": ["editorial_grid_dark", "newcut_editorial"]
+    }
+  },
+  "promotion_verdict": "promote_to_L1_and_L2"
+}

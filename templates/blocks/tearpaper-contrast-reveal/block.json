@@ -1,0 +1,42 @@
+{
+  "schema_version": "2.0",
+  "case_id": "015-tearpaper-contrast-reveal",
+  "module_id": "tearpaper_contrast_reveal",
+  "category": "explainer-module",
+  "info_pattern": "ab_contrast",
+  "dimension_tier": "2d",
+  "duration_sec": 5.0,
+  "social_layout": {
+    "mode": "full_cutaway",
+    "aspect_ratios": ["3:4", "16:9"],
+    "safe_zone": { "bottom_subtitle_reserve_pct": 14 }
+  },
+  "rules": [
+    "冷灰蓝旧套路 vs 暖琥珀新解法色温对冲，撕纸切线鲜明",
+    "每侧只放 1 句纯中文结论 + 可选实拍对比图，严禁堆长段点评标签"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "drawGridDesk", "role": "深灰网格底板", "timing_hint": "0.0-5.0s" },
+      { "name": "warmPaperCard", "role": "上下/左右冷暖双卡对比揭示", "timing_hint": "0.2-4.5s" }
+    ],
+    "l2_module": {
+      "key": "tearpaper_contrast_reveal",
+      "name": "冷暖撕纸反转 / 质感对比板",
+      "voiceover_triggers": [
+        "否定传统套路、打破旧认知",
+        "粗糙 AI 质感 vs 电影级质感对比",
+        "冷暖情绪反转"
+      ],
+      "props_schema": {
+        "oldTag": "string (旧套路角标，如 '传统短剧套路')",
+        "oldTitle": "string (如 '粗糙塑料感 · 狗血内卷')",
+        "newTag": "string (新方案角标，如 '电影级新范式')",
+        "newTitle": "string (如 '细腻光影 · 情感张力')",
+        "revealAt": "number (反转揭示秒数)"
+      },
+      "skins": ["editorial_grid_dark", "newcut_editorial"]
+    }
+  },
+  "promotion_verdict": "promote_to_L1_and_L2"
+}

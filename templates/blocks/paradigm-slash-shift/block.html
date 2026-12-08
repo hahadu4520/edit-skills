@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>L2 · paradigm-slash-shift（旧范式划除 + 新范式金卡）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    canvas#c { position: absolute; inset: 0; width: 100%; height: 100%; }
+  </style>
+</head>
+<body>
+  <div class="stage"><canvas id="c" width="1080" height="1440"></canvas></div>
+  <script src="../../../shared/motion/primitives.js"></script>
+  <script>
+    const L1 = window.EditMotionL1;
+    let SKIN = L1.EDITORIAL_SKINS.editorial_grid_dark;
+    let PROPS = {
+      oldTitle: '传统 AI 短剧',
+      newKicker: '开辟全新内容模式',
+      newTitle: 'AI 短剧新范式',
+      pills: ['大 IP 受众', '电影级质感', '社媒自然流'],
+      slashAt: 1.8,
+      shiftAt: 3.1
+    };
+
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+    const W = 1080, H = 1440;
+
+    function render(t) {
+      L1.drawGridDesk(ctx, W, H, SKIN);
+      const pOldIn = L1.easeOutCubic(L1.seg(t, 0.0, 0.45));
+      const pSlash = L1.easeOutCubic(L1.seg(t, PROPS.slashAt || 1.8, (PROPS.slashAt || 1.8) + 0.35));
+      const pShift = L1.easeOutBack(L1.seg(t, PROPS.shiftAt || 3.1, (PROPS.shiftAt || 3.1) + 0.55));
+      const opShift = L1.seg(t, PROPS.shiftAt || 3.1, (PROPS.shiftAt || 3.1) + 0.22);
+
+      // Old card recedes upward & dims when new paradigm enters
+      ctx.save();
+      const rec = L1.easeOutCubic(L1.seg(t, (PROPS.shiftAt || 3.1) - 0.1, (PROPS.shiftAt || 3.1) + 0.4));
+      ctx.globalAlpha = pOldIn * (1 - 0.65 * rec);
+      const oldY = L1.lerp(460, 140, rec);
+      const oldScale = L1.lerp(1.0, 0.78, rec);
+      ctx.translate(W / 2, oldY + 110);
+      ctx.scale(oldScale, oldScale);
+      L1.drawWarmCard(ctx, -400, -110, 800, 220, { skin: SKIN, radius: 26, fill: '#2B313D' });
+      ctx.fillStyle = '#CBD5E1';
+      ctx.font = '900 58px ' + SKIN.fontDisplay;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(PROPS.oldTitle || '', 0, 0);
+      if (pSlash > 0) {
+        ctx.strokeStyle = SKIN.accentRed;
+        ctx.lineWidth = 10;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(-290, 16);
+        ctx.lineTo(L1.lerp(-290, 290, pSlash), L1.lerp(16, -16, pSlash));
+        ctx.stroke();
+      }
+      ctx.restore();
+
+      // New gold paradigm hero stage
+      if (opShift > 0) {
+        ctx.save();
+        ctx.globalAlpha = opShift;
+        ctx.translate(W / 2, 720 + (1 - pShift) * 70);
+        const sc = 0.9 + 0.1 * pShift;
+        ctx.scale(sc, sc);
+        L1.drawRoundRect(ctx, -450, -280, 900, 560, 32);
+        const g = ctx.createLinearGradient(-450, -280, 450, 280);
+        g.addColorStop(0, 'rgba(217, 155, 82, 0.30)');
+        g.addColorStop(1, 'rgba(36, 28, 18, 0.94)');
+        ctx.fillStyle = g;
+        ctx.fill();
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = 'rgba(255, 217, 152, 0.78)';
+        ctx.stroke();
+
+        ctx.fillStyle = SKIN.accentGoldHi;
+        ctx.font = '800 30px ' + SKIN.fontDisplay;
+        ctx.textAlign = 'center';
+        ctx.fillText(PROPS.newKicker || '', 0, -140);
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 84px ' + SKIN.fontDisplay;
+        ctx.fillText(PROPS.newTitle || '', 0, -20);
+
+        const pills = PROPS.pills || [];
+        const pw = 240, gap = 24;
+        const startX = -((pills.length * pw + (pills.length - 1) * gap) / 2);
+        pills.forEach((txt, i) => {
+          const pp = L1.easeOutBack(L1.seg(t, (PROPS.shiftAt || 3.1) + 0.55 + i * 0.22, (PROPS.shiftAt || 3.1) + 0.95 + i * 0.22));
+          if (pp <= 0) return;
+          const px = startX + i * (pw + gap);
+          L1.drawRoundRect(ctx, px, 110 + (1 - pp) * 20, pw, 72, 20);
+          ctx.fillStyle = SKIN.cardActiveBg;
+          ctx.fill();
+          ctx.fillStyle = SKIN.ink;
+          ctx.font = '900 30px ' + SKIN.fontDisplay;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(txt, px + pw / 2, 146 + (1 - pp) * 20);
+        });
+        ctx.restore();
+      }
+    }
+
+    window.__setSkin = (k) => { SKIN = L1.EDITORIAL_SKINS[k] || L1.EDITORIAL_SKINS.editorial_grid_dark; };
+    window.__setProps = (p) => { PROPS = Object.assign({}, PROPS, p || {}); };
+    window.__seek = render;
+    window.seek = render;
+    render(5.2);
+  </script>
+</body>
+</html>

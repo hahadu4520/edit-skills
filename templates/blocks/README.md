@@ -2,13 +2,23 @@
 
 与 `templates/shots/`（静态版式排版）平级，存放**从不同风格参考视频中拆解并验证通过的 L2 语义动效积木**。
 
-- **结构与皮肤解耦**：每块积木只定义信息结构、L1 动效时序与 `props_schema`；视觉皮肤由 `styles/<风格>.json` 里的 `motion` 与 `tokens` 决定。
-- **验收晋升制（沿用 `edit-skills` 规范）**：先在 `tools/ref-ingest/compare.html` 中与原片左右逐帧对比挑刺，确认过关后再从 `△` 转 `✓` 写入正片风格配置。
+- **结构与皮肤解耦**：每块积木只定义信息结构、L1 动效时序与 `props_schema`；视觉皮肤由 `style.json` 里的 `motion` 与 `tokens` 决定。
+- **字幕解耦铁律**：L2 积木严禁硬编码字幕，统一预留底部 `14%` 安全区，由 **L3 总装（`assemble.py`）** 从原片 `.srt` 精确时间戳一次性烧录。
+- **小人首帧契约**：所有含动态小人槽位的积木默认 `enter_t = 0.0`（首帧即在场），情绪变化靠姿态切换而非延迟入场。
 
-## 已入库 L2 积木（首批 3 件套）
+## 已入库 L2 积木（共 12 件）
 
-| id | 中文名 | 口播触发语义 | 默认时长 | L1 原语 | `pixel` | `koubo` |
-| --- | --- | --- | --- | --- | --- | --- |
-| `roster-spotlight` | 多对象聚光灯点名台 | 列举 2~4 个工具/模型/方案并逐一点名对比 | 5.0s | `pedestalRise` / `spotlightCycle` / `reticleLock` | ✓ | △ |
-| `metric-ticket-shift` | 指标/工单状态跳变警示卡 | 数据反差、成本暴涨、参数失误翻车告警 | 6.0s | `popIn` / `typingCursor` / `stateFlash` / `itemStreamAndStack` / `numberRoll` | ✓ | △ |
-| `node-flow-graph` | 动态节点协作拓扑图 | 多角色分工、系统架构、工作流管线与重排 | 10.0s | `popIn` / `pathDraw` / `packetTravel` / `radialBadges` / `layoutMorph` | ✓ | △ |
+| id | 中文名 | 口播触发语义 | 默认时长 | `pixel` | `koubo` | `motion-koubo` |
+| --- | --- | --- | :-: | :-: | :-: | :-: |
+| `roster-spotlight` | 多对象聚光灯点名台 | 列举 2~4 个工具/模型/方案并逐一点名对比 | 5.0s | ✓ | △ | △ |
+| `metric-ticket-shift` | 指标/工单状态跳变警示卡 | 数据反差、成本暴涨、参数失误翻车告警 | 6.0s | ✓ | △ | △ |
+| `node-flow-graph` | 动态节点协作拓扑图 | 多角色分工、系统架构、工作流管线与重排 | 10.0s | ✓ | △ | △ |
+| `portrait-behind-cards` | 人像后置大字 + 底部高亮卡 | 开场破题、核心结论、2~3 步方法论、干净收尾 | 8.0s | — | ✓ | ✓ |
+| `cinema-pip-metrics` | 宽银幕片花 + 主播小窗 + 双指标卡 | 引出案例作品、实拍画面举证、案例回扣 | 7.5s | — | △ | ✓ |
+| `clipping-evidence-board` | 真实报道/教程剪报板（含划线/红圈/打码槽） | 事实数据冲击、媒体/大咖背书、教程原件佐证 | 5.0s | — | △ | ✓ |
+| `trifold-roadmap` | 三折战略地图（分步路径 / 多方式拆解） | 一步一步的操作步骤、多种路径/打法总览 | 5.5s | — | △ | ✓ |
+| `formula-stack-finale` | 终局爆款公式板（`01+02+03=金标`） | 全片收束总结、方法论公式、行动结论 | 9.5s | — | ✓ | ✓ |
+| `tearpaper-contrast-reveal` | 冷暖撕纸反转 / 质感对比板 | 打破旧认知、传统套路 vs 新方案质感对比 | 5.0s | — | △ | ✓ |
+| `venn-scale-compare` | 比例韦恩图 / 体量对比与绕行红海 | 细分市场 vs 传统大盘、交集与绕行红海 | 7.5s | — | △ | ✓ |
+| `step-momentum-tower` | 三级阶梯势能塔（+ 小人连跳登顶） | 三重热点/红利叠加、能力跃迁、势能放大 | 10.0s | — | △ | ✓ |
+| `paradigm-slash-shift` | 旧范式划除 + 新范式金卡飞入 | 否定旧模式、定义行业新范式 | 6.8s | — | △ | ✓ |

@@ -119,8 +119,123 @@
     ctx.fillRect(cx + hw - len, cy + hh - th, len, th); ctx.fillRect(cx + hw - th, cy + hh - len, th, len);
   }
 
+  const EDITORIAL_SKINS = {
+    editorial_grid_dark: {
+      bgTop: '#1E222B', bgMid: '#171A22', bgBot: '#12151C',
+      glow: 'rgba(255, 244, 222, 0.09)',
+      gridMajor: 'rgba(255, 255, 255, 0.085)',
+      gridMinor: 'rgba(255, 255, 255, 0.038)',
+      cardBg: '#F4EFE6', cardActiveBg: '#FFFDF8',
+      cardBorder: 'rgba(30, 34, 43, 0.14)',
+      ink: '#1E222B', muted: '#7C7366',
+      accentRed: '#C83E37', accentGold: '#D99B52', accentGoldHi: '#FFD998',
+      highlightGreen: 'rgba(74, 222, 128, 0.42)',
+      fontDisplay: '"SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif',
+      fontNum: '"Inter-SemiBold", "Inter", sans-serif'
+    },
+    newcut_editorial: {
+      bgTop: '#FAF8F5', bgMid: '#F3EFE7', bgBot: '#EBE5DA',
+      glow: 'rgba(217, 155, 82, 0.08)',
+      gridMajor: 'rgba(30, 34, 43, 0.06)',
+      gridMinor: 'rgba(30, 34, 43, 0.025)',
+      cardBg: '#FFFFFF', cardActiveBg: '#FFFDF8',
+      cardBorder: 'rgba(30, 34, 43, 0.12)',
+      ink: '#1E222B', muted: '#64748B',
+      accentRed: '#C83E37', accentGold: '#D99B52', accentGoldHi: '#F59E0B',
+      highlightGreen: 'rgba(74, 222, 128, 0.36)',
+      fontDisplay: '"SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif',
+      fontNum: '"Inter-SemiBold", "Inter", sans-serif'
+    }
+  };
+
+  function drawRoundRect(ctx, x, y, w, h, r) {
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function drawGridDesk(ctx, W, H, skin = EDITORIAL_SKINS.editorial_grid_dark) {
+    const g = ctx.createLinearGradient(0, 0, 0, H);
+    g.addColorStop(0, skin.bgTop);
+    g.addColorStop(0.55, skin.bgMid);
+    g.addColorStop(1, skin.bgBot);
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, W, H);
+
+    const rad = ctx.createRadialGradient(W * 0.5, H * 0.38, 10, W * 0.5, H * 0.38, Math.max(W, H) * 0.52);
+    rad.addColorStop(0, skin.glow);
+    rad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = rad;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = skin.gridMinor;
+    for (let x = 0; x <= W; x += 36) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 36) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
+    ctx.strokeStyle = skin.gridMajor;
+    for (let x = 0; x <= W; x += 144) { ctx.beginPath(); ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); ctx.stroke(); }
+    for (let y = 0; y <= H; y += 144) { ctx.beginPath(); ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); ctx.stroke(); }
+  }
+
+  function drawWarmCard(ctx, x, y, w, h, opts = {}) {
+    const skin = opts.skin || EDITORIAL_SKINS.editorial_grid_dark;
+    const r = opts.radius || 22;
+    const active = !!opts.active;
+    ctx.save();
+    ctx.shadowColor = active ? 'rgba(200, 62, 55, 0.32)' : 'rgba(0, 0, 0, 0.34)';
+    ctx.shadowBlur = active ? 30 : 24;
+    ctx.shadowOffsetY = active ? 12 : 10;
+    drawRoundRect(ctx, x, y, w, h, r);
+    ctx.fillStyle = opts.fill || (active ? skin.cardActiveBg : skin.cardBg);
+    ctx.fill();
+    ctx.restore();
+
+    drawRoundRect(ctx, x, y, w, h, r);
+    ctx.lineWidth = active ? 2.5 : 1.5;
+    ctx.strokeStyle = active ? skin.accentRed : skin.cardBorder;
+    ctx.stroke();
+  }
+
+  function drawHighlightSweep(ctx, x, y, w, h, progress, color = 'rgba(74, 222, 128, 0.42)') {
+    const p = clamp(progress, 0, 1);
+    if (p <= 0) return;
+    ctx.save();
+    drawRoundRect(ctx, x, y, w * easeOutCubic(p), h, 6);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawHandCircle(ctx, cx, cy, rx, ry, progress, color = '#C83E37', lw = 5) {
+    const p = clamp(progress, 0, 1);
+    if (p <= 0) return;
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lw;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    const endA = -Math.PI * 0.85 + Math.PI * 2.08 * easeOutCubic(p);
+    ctx.ellipse(cx, cy, rx, ry, -0.05, -Math.PI * 0.85, endA);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function parabolicHop(p0, p1, progress, arcHeight = 95) {
+    const u = clamp(progress, 0, 1);
+    const x = lerp(p0.x, p1.x, u);
+    const y = lerp(p0.y, p1.y, u) - 4 * arcHeight * u * (1 - u);
+    return { x, y };
+  }
+
   global.EditMotionL1 = {
     clamp, lerp, seg, expoOut, easeOutCubic, easeOutBack, spring,
-    BITMAP_FONT, drawPixelText, drawChunkyPixelFrame, drawPixelReticle
+    BITMAP_FONT, drawPixelText, drawChunkyPixelFrame, drawPixelReticle,
+    EDITORIAL_SKINS, drawRoundRect, drawGridDesk, drawWarmCard,
+    drawHighlightSweep, drawHandCircle, parabolicHop
   };
 })(window);

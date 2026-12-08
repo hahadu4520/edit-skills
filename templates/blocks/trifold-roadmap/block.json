@@ -1,0 +1,45 @@
+{
+  "schema_version": "2.0",
+  "case_id": "013-trifold-roadmap",
+  "module_id": "trifold_roadmap",
+  "category": "explainer-module",
+  "info_pattern": "multi_path_steps",
+  "dimension_tier": "2d",
+  "duration_sec": 5.5,
+  "social_layout": {
+    "mode": "full_cutaway",
+    "aspect_ratios": ["3:4", "16:9"],
+    "safe_zone": {
+      "bottom_subtitle_reserve_pct": 14,
+      "mascot_slot": "node_hopping_optional"
+    }
+  },
+  "rules": [
+    "适用于一步一步的步骤拆解、多路径对比、三大破局方法总览",
+    "三折牛皮纸/暖白地图展开 + 红色虚线路径逐段绘制 + 节点逐个点亮",
+    "每折节点只写精炼纯中文短词，严禁堆长段说明"
+  ],
+  "split_into_blocks": {
+    "l1_primitives": [
+      { "name": "drawGridDesk", "role": "深灰网格桌面", "timing_hint": "0.0-5.5s" },
+      { "name": "warmPaperCard", "role": "三折暖米色战略地图面板展开", "timing_hint": "0.0-0.6s" },
+      { "name": "pathDraw", "role": "红色虚线演进路径逐段连通 01→02→03", "timing_hint": "0.6-3.8s" }
+    ],
+    "l2_module": {
+      "key": "trifold_roadmap",
+      "name": "三折战略地图（分步路径 / 多方式拆解）",
+      "voiceover_triggers": [
+        "一步一步的操作步骤拆解",
+        "多个破局路径、多种打法或三大核心策略总览",
+        "总分结构开篇立下全片地图"
+      ],
+      "props_schema": {
+        "kicker": "string (顶部小标签，如 '三大破局路径')",
+        "nodes": "Array<{num:string, title:string, tag?:string, at:number}> (3个步骤/路径节点)",
+        "skin": "'editorial_grid_dark' | 'newcut_editorial'"
+      },
+      "skins": ["editorial_grid_dark", "newcut_editorial"]
+    }
+  },
+  "promotion_verdict": "promote_to_L1_and_L2"
+}

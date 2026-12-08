@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>L2 · cinema-pip-metrics（宽银幕片花 + 主播小窗 + 双指标卡）</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif; }
+    .stage { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    canvas#bg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .cinema-box {
+      position: absolute; left: 4.4%; top: 6.6%; width: 91.2%; height: 38.5%;
+      border-radius: 26px; overflow: hidden; border: 1.5px solid rgba(255,245,220,0.24);
+      box-shadow: 0 24px 56px rgba(0,0,0,0.55); background: #0D0F14;
+      display: flex; align-items: center; justify-content: center; color: #94A3B8; font-size: 28px;
+    }
+    .cinema-box img { width: 100%; height: 100%; object-fit: cover; }
+    .ip-badge {
+      position: absolute; left: 22px; top: 22px; display: inline-flex; align-items: center; gap: 10px;
+      padding: 10px 22px; border-radius: 99px;
+      background: rgba(20,22,28,0.84); border: 1.5px solid rgba(217,155,82,0.78);
+    }
+    .ip-dot { width: 10px; height: 10px; border-radius: 50%; background: #D99B52; box-shadow: 0 0 10px #D99B52; }
+    .ip-txt { font-size: 23px; font-weight: 900; color: #FFF2D6; letter-spacing: 1px; }
+    .lower {
+      position: absolute; left: 4.4%; right: 4.4%; top: 48.3%; height: 32.8%;
+      display: flex; gap: 24px; align-items: stretch;
+    }
+    /* Anti-close-up portrait contract: 50% 18% framing, never zoom-crop face */
+    .spk-card {
+      width: 34.5%; border-radius: 26px; overflow: hidden; flex-shrink: 0;
+      border: 1.5px solid rgba(255,255,255,0.2); box-shadow: 0 18px 44px rgba(0,0,0,0.45);
+      background: #232834; display: flex; align-items: center; justify-content: center; color: #94A3B8; font-size: 24px;
+    }
+    .spk-card img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 18%; }
+    .info-col { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 22px; }
+    .info-card {
+      background: #F4EFE6; border-radius: 24px; padding: 28px 32px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.36); border: 1px solid rgba(255,255,255,0.45); opacity: 0;
+    }
+    .ic-kicker { font-size: 22px; font-weight: 800; color: #7C7366; margin-bottom: 10px; }
+    .ic-main { font-size: min(3.8vw, 40px); font-weight: 900; color: #1E222B; line-height: 1.25; }
+    .ic-main .hl { color: #C83E37; }
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <canvas id="bg" width="1080" height="1440"></canvas>
+    <div class="cinema-box">
+      <img id="mediaImg" style="display:none" />
+      <span id="mediaPlaceholder">16:9 实拍片花槽位（自动裁顶水印）</span>
+      <div class="ip-badge"><span class="ip-dot"></span><span id="badgeTxt" class="ip-txt">案例验证 · 超级大 IP</span></div>
+    </div>
+    <div class="lower">
+      <div class="spk-card">
+        <img id="spkImg" style="display:none" />
+        <span id="spkPlaceholder">主播小窗</span>
+      </div>
+      <div id="infoCol" class="info-col"></div>
+    </div>
+  </div>
+  <script src="../../../shared/motion/primitives.js"></script>
+  <script>
+    const L1 = window.EditMotionL1;
+    let SKIN = L1.EDITORIAL_SKINS.editorial_grid_dark;
+    let PROPS = {
+      badge: '案例验证 · 哈利波特超级大 IP',
+      mediaSrc: '',
+      speakerSrc: '',
+      cards: [
+        { kicker: '传统影视背书', text: '已被市场验证的 ', highlight: '超级大 IP', at: 0.55 },
+        { kicker: '天然流量护城河', text: '自带 ', highlight: '庞大受众与流量 ↗', at: 3.80 }
+      ]
+    };
+
+    function drawBg() {
+      const c = document.getElementById('bg');
+      L1.drawGridDesk(c.getContext('2d'), c.width, c.height, SKIN);
+    }
+
+    function rebuild() {
+      drawBg();
+      document.getElementById('badgeTxt').textContent = PROPS.badge || '';
+      const mImg = document.getElementById('mediaImg');
+      if (PROPS.mediaSrc) { mImg.src = PROPS.mediaSrc; mImg.style.display = 'block'; document.getElementById('mediaPlaceholder').style.display = 'none'; }
+      const sImg = document.getElementById('spkImg');
+      if (PROPS.speakerSrc) { sImg.src = PROPS.speakerSrc; sImg.style.display = 'block'; document.getElementById('spkPlaceholder').style.display = 'none'; }
+
+      document.getElementById('infoCol').innerHTML = (PROPS.cards || []).map((c, i) => `
+        <div id="ic-${i}" class="info-card">
+          <div class="ic-kicker">${c.kicker || ''}</div>
+          <div class="ic-main">${c.text || ''}<span class="hl">${c.highlight || ''}</span></div>
+        </div>
+      `).join('');
+    }
+
+    window.__setSkin = (k) => { SKIN = L1.EDITORIAL_SKINS[k] || L1.EDITORIAL_SKINS.editorial_grid_dark; drawBg(); };
+    window.__setProps = (p) => { PROPS = Object.assign({}, PROPS, p || {}); rebuild(); window.__seek(0); };
+    window.__seek = function (t) {
+      (PROPS.cards || []).forEach((c, i) => {
+        const el = document.getElementById(`ic-${i}`);
+        if (!el) return;
+        const p = L1.easeOutCubic(L1.seg(t, c.at || 0, (c.at || 0) + 0.38));
+        el.style.opacity = p;
+        el.style.transform = `translateY(${(1 - p) * 30}px)`;
+      });
+    };
+    window.seek = window.__seek;
+    rebuild();
+    window.__seek(5.5);
+  </script>
+</body>
+</html>

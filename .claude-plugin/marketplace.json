@@ -48,6 +48,12 @@
       "source": "./plugins/tutorial-portrait-edit",
       "description": "竖版实操教程：3:4 全屏口播、上方素材＋下方满宽人像两侧轻虚化、全屏成片＋右下圆窗、课程蓝步骤标签及双语字幕。",
       "version": "0.1.0"
+    },
+    {
+      "name": "motion-koubo-edit",
+      "source": "./plugins/motion-koubo-edit",
+      "description": "动效口播拆解剪辑（3:4 深灰网格桌面 × 暖白纸艺卡 × RVM 人像后置 × 动态 3D 小人）：一镜一文件增量渲染 + 9 块跨风格 L2 动效积木 + L3 统一 SRT 字幕总装。",
+      "version": "2.0.0"
     }
   ]
 }

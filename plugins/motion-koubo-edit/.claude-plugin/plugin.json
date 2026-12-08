@@ -1,0 +1,8 @@
+{
+  "name": "motion-koubo-edit",
+  "description": "动效口播拆解剪辑（3:4 深灰网格桌面 × 暖白纸艺卡 × RVM 人像后置 × 动态 3D 小人）：采用一镜一文件（Per-Shot Isolation）+ 9 块跨风格 L2 动效积木 + L3 统一 SRT 字幕总装，适合 AI/商业案例拆解与方法论口播。",
+  "version": "2.0.0",
+  "author": {
+    "name": "hahadu"
+  }
+}

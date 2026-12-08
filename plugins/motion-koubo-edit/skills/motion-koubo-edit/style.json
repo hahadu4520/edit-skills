@@ -1,0 +1,78 @@
+{
+  "schema_version": "2.0",
+  "id": "motion-koubo",
+  "name": "动效口播拆解剪辑（3:4 深灰网格 × 暖白纸艺卡 × RVM 人像后置）",
+  "summary": "面向 AI/商业案例拆解与方法论口播的 3:4 竖版高密度动效风格：统一深灰蓝网格桌面 + 暖白纯中文纸艺卡 + RVM 人像后置大字 + 实拍画中画防怼脸规范 + 动态 3D 小人首帧入场 + L3 唯一真源 SRT 字幕总装。",
+  "canvas": {
+    "aspect": "3:4",
+    "resolution": [1080, 1440],
+    "fps": 30
+  },
+  "safe_areas": {
+    "subtitle_zone": "底部 y:86%~97% 深色半透明圆角双语字幕胶囊（统一在 L3 从 SRT 烧录）",
+    "content_bounds": "主视觉内容控制于 y:5%~84% 内，严禁遮挡主播五官与底部字幕",
+    "portrait_pip_framing": "object-position: 50% 18%，人脸宽占框 45%~55%，头顶留白露肩，严禁怼脸"
+  },
+  "motion": {
+    "skin_id": "editorial_grid_dark",
+    "seek_protocol": "window.__seek(t, duration)",
+    "mascot_default_enter_t": 0.0
+  },
+  "tokens": {
+    "desk_bg_top": "#1E222B",
+    "desk_bg_mid": "#171A22",
+    "desk_bg_bot": "#12151C",
+    "desk_glow": "rgba(255, 244, 222, 0.09)",
+    "grid_major": "rgba(255, 255, 255, 0.085)",
+    "grid_minor": "rgba(255, 255, 255, 0.038)",
+    "card_surface": "#F4EFE6",
+    "card_active": "#FFFDF8",
+    "ink_primary": "#1E222B",
+    "ink_muted": "#7C7366",
+    "accent_red": "#C83E37",
+    "accent_gold": "#D99B52",
+    "accent_gold_hi": "#FFD998",
+    "highlight_green": "rgba(74, 222, 128, 0.42)",
+    "subtitle_pill_bg": "rgba(15, 23, 42, 0.84)"
+  },
+  "fonts": {
+    "display": ["fonts/SourceHanSansSC-Heavy.otf"],
+    "subtitle": ["fonts/SmileySans-Oblique.ttf"],
+    "num": ["fonts/Inter-SemiBold.otf", "fonts/SourceHanSansSC-Heavy.otf"]
+  },
+  "subtitle": {
+    "enabled": true,
+    "bilingual": "中英双语",
+    "source_of_truth": "L3_SRT_ONLY",
+    "forbid_hardcoded_in_l2": true,
+    "position": "bottom: 44px 居中深色圆角胶囊"
+  },
+  "templates": {
+    "blocks": {
+      "portrait-behind-cards": "✓",
+      "cinema-pip-metrics": "✓",
+      "clipping-evidence-board": "✓",
+      "trifold-roadmap": "✓",
+      "formula-stack-finale": "✓",
+      "tearpaper-contrast-reveal": "✓",
+      "venn-scale-compare": "✓",
+      "step-momentum-tower": "✓",
+      "paradigm-slash-shift": "✓",
+      "roster-spotlight": "△",
+      "metric-ticket-shift": "△",
+      "node-flow-graph": "△"
+    }
+  },
+  "rules": {
+    "max_plain_portrait_sec": 12.0,
+    "forbid_card_english_subtext": true,
+    "forbid_forehead_dark_mask": true,
+    "forbid_top_chapter_kicker": true,
+    "forbid_subtitle_duplicate_tags": true,
+    "forbid_multi_shot_monolith_scripts": true,
+    "require_keyframe_approval_before_video": true,
+    "require_source_watermark_crop": true,
+    "require_compliance_mosaic_check": true,
+    "mascot_default_enter_t": 0.0
+  }
+}
