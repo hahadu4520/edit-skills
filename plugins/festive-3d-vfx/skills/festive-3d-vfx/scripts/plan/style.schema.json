@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "EditSkills Unified Style Definition (v2.0)",
+  "description": "风格第一层唯一真源（每个插件内嵌一份 style.json，或由 style-deconstruct 从参考视频归纳生成）：统一定义画幅安全区、色彩字体皮肤、开放版式模板及代码级去AI/去PPT硬规则。",
+  "type": "object",
+  "required": ["schema_version", "id", "name", "canvas", "tokens", "fonts", "subtitle", "templates", "rules"],
+  "properties": {
+    "schema_version": { "const": "2.0" },
+    "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+    "name": { "type": "string", "minLength": 2 },
+    "summary": { "type": "string" },
+    "aspect": { "enum": ["16:9", "9:16", "3:4", "4:3", "1:1"] },
+    "canvas": {
+      "oneOf": [
+        {
+          "type": "array",
+          "items": { "type": "integer" },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        {
+          "type": "object",
+          "required": ["aspect", "resolution", "fps"],
+          "properties": {
+            "aspect": { "enum": ["16:9", "9:16", "3:4", "4:3", "1:1"] },
+            "resolution": { "type": "array", "items": { "type": "integer" }, "minItems": 2, "maxItems": 2 },
+            "fps": { "type": "integer", "minimum": 15, "maximum": 120 }
+          }
+        }
+      ]
+    },
+    "safe_areas": {
+      "type": "object",
+      "properties": {
+        "subtitle_zone": { "type": "string" },
+        "reserved_zones": { "type": "string" },
+        "content_bounds": { "type": "string" }
+      }
+    },
+    "tokens": {
+      "type": "object",
+      "minProperties": 2,
+      "additionalProperties": { "type": "string" }
+    },
+    "fonts": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {
+        "type": "array",
+        "items": { "type": "string" },
+        "minItems": 1
+      }
+    },
+    "text": {
+      "type": "object",
+      "additionalProperties": { "type": "object" }
+    },
+    "subtitle": {
+      "type": "object",
+      "required": ["enabled", "bilingual", "entry_primitive"],
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "position": { "type": "string" },
+        "bilingual": { "enum": ["只中文", "中英双语", "无口播字幕"] },
+        "entry_primitive": { "enum": ["burn-in", "word-fade-up", "word-pop", "typewriter", "swipe-reveal"] },
+        "max_chars_per_line": { "type": "integer" },
+        "stroke_desc": { "type": "string" }
+      }
+    },
+    "progress_bar": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "spec": { "type": "string" }
+      }
+    },
+    "portrait_anchor": {
+      "type": "object",
+      "properties": {
+        "present": { "type": "boolean" },
+        "framing": { "type": "string" },
+        "camera_rule": { "type": "string" }
+      }
+    },
+    "templates": {
+      "type": "object",
+      "properties": {
+        "note": { "type": "string" },
+        "shots": {
+          "type": "object",
+          "additionalProperties": { "enum": ["✓", "△", "✗"] }
+        },
+        "sequences": {
+          "type": "object",
+          "additionalProperties": { "enum": ["✓", "△", "✗"] }
+        }
+      }
+    },
+    "rules": {
+      "type": "object",
+      "required": [
+        "max_subcut_sec",
+        "forbid_single_side_thick_border",
+        "forbid_centered_naked_stat"
+      ],
+      "properties": {
+        "max_subcut_sec": { "type": "number", "exclusiveMinimum": 0 },
+        "opening_max_static_wait_sec": { "type": "number", "minimum": 0 },
+        "require_live_video_for_entities": { "type": "boolean" },
+        "max_angled_3d_sandbox_shots": { "type": "integer", "minimum": 0 },
+        "forbid_adjacent_same_camera_preset": { "type": "boolean" },
+        "forbid_single_side_thick_border": { "type": "boolean" },
+        "forbid_centered_naked_stat": { "type": "boolean" },
+        "forbid_repeated_slide_header": { "type": "boolean" },
+        "forbid_literal_title_on_metaphor_video": { "type": "boolean" },
+        "forbidden_colors": { "type": "array", "items": { "type": "string" } },
+        "bgm_sudden_stop_on_reversal": { "type": "boolean" }
+      }
+    }
+  }
+}

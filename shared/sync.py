@@ -85,7 +85,7 @@ def sync_repo():
                     shutil.rmtree(mlib_dst)
                 os.makedirs(os.path.join(mlib_dst, "templates", "blocks"), exist_ok=True)
                 os.makedirs(os.path.join(mlib_dst, "styles"), exist_ok=True)
-                copy_files(os.path.join(HERE, "motion"), m_dst, (".js", ".py", ".md"))
+                copy_files(os.path.join(HERE, "motion"), m_dst, (".js", ".mjs", ".py", ".md"))
                 shutil.copy2(style_path, os.path.join(mlib_dst, "styles", f"{st.get('id', p)}.json"))
                 for bid, status in blocks.items():
                     if status == "✗":
@@ -95,12 +95,21 @@ def sync_repo():
                         shutil.copytree(src_b, os.path.join(mlib_dst, "templates", "blocks", bid), dirs_exist_ok=True)
                 print(f"[sync] motion   -> {p} (style={st.get('id')}, blocks={len(blocks)})")
 
-        # 4. 动态视频帧预解与配乐工具按需同步
+        # 4. 动态视频帧预解、配乐工具与 3D 人像特效引擎按需同步
         if p in ("financial-explainer-edit", "vlog-beat-edit"):
             copy_files(os.path.join(HERE, "broll"), os.path.join(scripts_dir, "broll"), (".py",))
         if p == "vlog-beat-edit":
             copy_files(os.path.join(HERE, "music"), os.path.join(scripts_dir, "templates"), (".py",))
             copy_files(os.path.join(HERE, "vlog"), os.path.join(scripts_dir, "templates"), (".py",))
+        if p in ("festive-3d-vfx", "motion-koubo-edit") and os.path.isdir(os.path.join(HERE, "vfx3d")):
+            vfx_dst = os.path.join(scripts_dir, "vfx3d")
+            if os.path.exists(vfx_dst):
+                shutil.rmtree(vfx_dst)
+            shutil.copytree(
+                os.path.join(HERE, "vfx3d"), vfx_dst,
+                ignore=shutil.ignore_patterns("__pycache__", "*.pyc")
+            )
+            print(f"[sync] vfx3d    -> {p}")
 
         # 5. 确保 AGENTS.md 存在且指向 SKILL.md，保障 Codex / 豆包工作 / Cursor 全兼容
         agents_md = os.path.join(skill_dir, "AGENTS.md")

@@ -54,6 +54,12 @@
       "source": "./plugins/motion-koubo-edit",
       "description": "动效口播拆解剪辑（3:4 深灰网格桌面 × 暖白纸艺卡 × RVM 人像后置 × 动态 3D 小人）：一镜一文件增量渲染 + 9 块跨风格 L2 动效积木 + L3 统一 SRT 字幕总装。",
       "version": "2.0.0"
+    },
+    {
+      "name": "festive-3d-vfx",
+      "source": "./plugins/festive-3d-vfx",
+      "description": "3D 人像创意特效插件（RVM 全分辨率人像分层 × 可换皮 3D 主题包）：内置圣诞 3D 主题（手心礼盒弹开、肩线麋鹿 3D 前后景环绕、正面空座雪橇顺道滑行 + 戴圣诞帽、高空俯瞰小镇定格微笑飞行），任意口播视频开箱即用。",
+      "version": "1.0.0"
     }
   ]
 }

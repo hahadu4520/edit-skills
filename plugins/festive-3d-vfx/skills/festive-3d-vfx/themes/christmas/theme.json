@@ -1,0 +1,44 @@
+{
+  "id": "christmas",
+  "title": "圣诞童话 3D 主题包（Pixar 红金质感）",
+  "accent_rgb": [255, 205, 105],
+  "effects": {
+    "prop_burst": {
+      "prop_rgba": "christmas_giftbox.png",
+      "description": "红金打开的 3D 圣诞礼盒 + 金色星尘拖尾"
+    },
+    "orbit_3d": {
+      "orbit_sprite_rgba": "christmas_reindeer.png",
+      "description": "跃起的 3D 圣诞麋鹿 + 金光星轨环绕"
+    },
+    "vehicle_road": {
+      "vehicle_front_rgba": "front_empty_sleigh.png",
+      "hat_rgba": "santa_hat_wearable.png",
+      "road_bg": "sleigh_town_bg.jpg",
+      "dash_y_ratio": 0.48,
+      "hat_base_rot": 8.5,
+      "road_waypoints": [
+        [0.00, 0.54, 0.62, 0.17, -1.8],
+        [0.22, 0.54, 0.66, 0.30,  2.5],
+        [0.48, 0.46, 0.74, 0.54, -3.5],
+        [0.72, 0.46, 0.85, 0.82,  1.5],
+        [0.88, 0.51, 0.97, 1.02, -1.0],
+        [1.00, 0.55, 1.13, 1.24, -1.5]
+      ]
+    },
+    "vehicle_sky": {
+      "vehicle_side_rgba": "empty_santa_sleigh.png",
+      "hat_rgba": "santa_hat_wearable.png",
+      "sky_bg": "aerial_christmas_town_bg.jpg",
+      "hat_base_rot": 8.5,
+      "sky_waypoints": [
+        [0.00, 0.14, 0.19, 0.16],
+        [0.20, 0.36, 0.29, 0.34],
+        [0.44, 0.44, 0.41, 0.62],
+        [0.68, 0.52, 0.46, 0.78],
+        [0.85, 0.74, 0.37, 0.70],
+        [1.00, 1.12, 0.24, 0.52]
+      ]
+    }
+  }
+}
