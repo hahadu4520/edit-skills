@@ -1,0 +1,30 @@
+{
+  "id": "screenrec-pip-spotlight",
+  "name": "3D 磨砂录屏聚焦窗 + 同步口播画中画",
+  "summary": "顶部无描边 3D 磨砂玻璃窗口承载裁边去 Logo 的实拍录屏（安全推进倍率 <= 1.30x 保证完整提示词可见 + 1 秒级对拍），左下角同步实拍口播画中画，右下角 2 张要点卡。",
+  "skin_default": "editorial_beige_warm",
+  "guardrails": {
+    "max_zoom": 1.30,
+    "require_1s_contact_sheet_sync": true,
+    "require_brand_logo_crop_or_mask": true,
+    "win_viewport": [68, 244, 944, 436],
+    "pip_viewport": [74, 764, 284, 384]
+  },
+  "props_schema": {
+    "badge": "string",
+    "cards": [{ "kicker": "string", "text": "string" }],
+    "segments": [
+      {
+        "file": "string",
+        "rec_t0": 0.0,
+        "frames": 180,
+        "speed": 1.0,
+        "crop": [330, 145, 1590, 1005],
+        "mask": [],
+        "peakZoom": 1.24,
+        "fx": 0.46,
+        "fy": 0.88
+      }
+    ]
+  }
+}

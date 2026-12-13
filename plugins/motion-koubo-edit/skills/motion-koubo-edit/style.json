@@ -5,7 +5,10 @@
   "summary": "面向 AI/商业案例拆解与方法论口播的 3:4 竖版高密度动效风格：统一深灰蓝网格桌面 + 暖白纯中文纸艺卡 + RVM 人像后置大字 + 实拍画中画防怼脸规范 + 动态 3D 小人首帧入场 + L3 唯一真源 SRT 字幕总装。",
   "canvas": {
     "aspect": "3:4",
-    "resolution": [1080, 1440],
+    "resolution": [
+      1080,
+      1440
+    ],
     "fps": 30
   },
   "safe_areas": {
@@ -36,9 +39,16 @@
     "subtitle_pill_bg": "rgba(15, 23, 42, 0.84)"
   },
   "fonts": {
-    "display": ["fonts/SourceHanSansSC-Heavy.otf"],
-    "subtitle": ["fonts/SmileySans-Oblique.ttf"],
-    "num": ["fonts/Inter-SemiBold.otf", "fonts/SourceHanSansSC-Heavy.otf"]
+    "display": [
+      "fonts/SourceHanSansSC-Heavy.otf"
+    ],
+    "subtitle": [
+      "fonts/SmileySans-Oblique.ttf"
+    ],
+    "num": [
+      "fonts/Inter-SemiBold.otf",
+      "fonts/SourceHanSansSC-Heavy.otf"
+    ]
   },
   "subtitle": {
     "enabled": true,
@@ -60,19 +70,33 @@
       "paradigm-slash-shift": "✓",
       "roster-spotlight": "△",
       "metric-ticket-shift": "△",
-      "node-flow-graph": "△"
+      "node-flow-graph": "△",
+      "ai-prompt-command-card": "✓",
+      "waveform-cut-splice": "✓",
+      "param-toggle-launch": "✓",
+      "layered-ui-explode": "✓",
+      "brand-logo-outro": "✓",
+      "orbit-3d-showcase": "✓",
+      "prop-plugin-assembly": "✓",
+      "screenrec-pip-spotlight": "✓",
+      "agent-chat-ecosystem": "✓",
+      "vfx-portrait-overlay": "✓"
     }
   },
   "rules": {
     "max_plain_portrait_sec": 12.0,
+    "max_screenrec_zoom": 1.3,
     "forbid_card_english_subtext": true,
     "forbid_forehead_dark_mask": true,
     "forbid_top_chapter_kicker": true,
     "forbid_subtitle_duplicate_tags": true,
     "forbid_multi_shot_monolith_scripts": true,
+    "forbid_colored_card_strokes": true,
+    "forbid_static_embedded_video_cards": true,
     "require_keyframe_approval_before_video": true,
     "require_source_watermark_crop": true,
     "require_compliance_mosaic_check": true,
+    "require_1s_recording_sync_check": true,
     "mascot_default_enter_t": 0.0
   }
 }

@@ -1,0 +1,12 @@
+{
+  "id": "vfx-portrait-overlay",
+  "name": "RVM 人像分层 3D 创意开场特效",
+  "summary": "面向 3:4 口播片头 3–10 秒强钩子的 RVM 逐帧人像分层 3D 互动特效积木，支持 3 种子模式：prop_burst（手部/定点 3D 道具弹开迸发）、orbit_3d（RVM 中间层 3D 前后轨道环绕）、vehicle_road/vehicle_sky（RVM 人像坐进 3D 载具滑行或高空飞行）。",
+  "modes": ["prop_burst", "orbit_3d", "vehicle_road", "vehicle_sky"],
+  "guardrails": {
+    "rvm_recurrent_stateful": true,
+    "forbid_hardcoded_subtitles": true,
+    "bottom_safe_zone_pct": 14,
+    "output_cfr_fps": 30
+  }
+}

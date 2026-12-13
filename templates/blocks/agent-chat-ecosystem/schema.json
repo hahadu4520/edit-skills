@@ -1,0 +1,20 @@
+{
+  "id": "agent-chat-ecosystem",
+  "name": "3D 倾斜对话工作台 + 双生态卫星卡",
+  "summary": "无描边 3D 磨砂 AI 对话窗口 + 底部双生态卡片（不露出具体国产/海外品牌名，规避平台限流）。",
+  "skin_default": "editorial_beige_warm",
+  "props_schema": {
+    "eyebrow": "string",
+    "titleLeft": "string",
+    "titleAccent": "string",
+    "titleRight": "string",
+    "windowTitle": "string",
+    "userPrompt": "string",
+    "aiReply": "string",
+    "aiSub": "string",
+    "leftName": "string",
+    "leftBadge": "string",
+    "rightName": "string",
+    "rightBadge": "string"
+  }
+}

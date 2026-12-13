@@ -145,6 +145,21 @@
       highlightGreen: 'rgba(74, 222, 128, 0.36)',
       fontDisplay: '"SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif',
       fontNum: '"Inter-SemiBold", "Inter", sans-serif'
+    },
+    editorial_beige_warm: {
+      bgTop: '#FFFDF8', bgMid: '#F7F0E2', bgBot: '#E7DEC9',
+      glow: 'rgba(240, 178, 79, 0.24)',
+      gridMajor: 'rgba(164, 142, 108, 0.14)',
+      gridMinor: 'rgba(164, 142, 108, 0.06)',
+      cardBg: 'rgba(255, 254, 251, 0.95)', cardActiveBg: '#FFFFFF',
+      cardBorder: 'none',
+      extrudeShadow: '14px 18px 0 rgba(214, 198, 172, 0.72), 28px 46px 78px rgba(72, 54, 30, 0.20)',
+      ink: '#2B2218', muted: '#7A6345',
+      accentRed: '#C94236', accentGold: '#E09638', accentGoldHi: '#F0B24F',
+      softTint: '#FDF0DC',
+      fontDisplay: '"SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif',
+      fontSubtitle: '"Smiley Sans", "SmileySans-Oblique", sans-serif',
+      fontNum: '"Inter-SemiBold", "Inter", sans-serif'
     }
   };
 
@@ -232,10 +247,226 @@
     return { x, y };
   }
 
+  const SAAS_GLASS_SKINS = {
+    saas_dark_glass: {
+      bg: '#050507',
+      ribbonInitA: [36, 92, 235], ribbonInitB: [90, 150, 255],
+      ribbonA: [228, 52, 26], ribbonB: [255, 118, 52],
+      accent: '#f07154', ok: '#34d399', ripple: [242, 96, 60]
+    },
+    saas_blue_glass: {
+      bg: '#040812',
+      ribbonInitA: [110, 62, 235], ribbonInitB: [150, 110, 255],
+      ribbonA: [28, 128, 252], ribbonB: [56, 218, 240],
+      accent: '#38bdf8', ok: '#34d399', ripple: [56, 189, 248]
+    }
+  };
+
+  function drawFlowingRibbon(ctx, p0, cp1, cp2, p1, width, col, alpha, blurPx = 36) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(p0[0], p0[1]);
+    ctx.bezierCurveTo(cp1[0], cp1[1], cp2[0], cp2[1], p1[0], p1[1]);
+    const g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+    g.addColorStop(0.0, `rgba(${col[0]},${col[1]},${col[2]},0)`);
+    g.addColorStop(0.3, `rgba(${col[0]},${col[1]},${col[2]},${alpha})`);
+    g.addColorStop(0.7, `rgba(${col[0]},${col[1]},${col[2]},${(alpha * 1.15).toFixed(3)})`);
+    g.addColorStop(1.0, `rgba(${col[0]},${col[1]},${col[2]},0)`);
+    ctx.strokeStyle = g;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.filter = `blur(${blurPx}px)`;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawRibbonGlowBg(ctx, W, H, t, skin = SAAS_GLASS_SKINS.saas_dark_glass) {
+    ctx.fillStyle = skin.bg;
+    ctx.fillRect(0, 0, W, H);
+    const s = t * 220;
+    const w1 = Math.sin(t * 2.6) * 110;
+    const w2 = Math.cos(t * 2.1) * 95;
+    ctx.save();
+    ctx.globalCompositeOperation = 'screen';
+    drawFlowingRibbon(ctx, [-160 + s * 0.4, H - w1], [W * 0.24 + s * 0.3, H * 0.42 + w2], [W * 0.64, H * 0.24 - w1], [W + 140, -100], 150, skin.ribbonA, 0.42, 42);
+    drawFlowingRibbon(ctx, [-140 + s * 0.42, H - 20 - w1], [W * 0.26 + s * 0.28, H * 0.44 + w2], [W * 0.66, H * 0.26 - w1], [W + 120, -80], 20, skin.ribbonB, 0.54, 10);
+    drawFlowingRibbon(ctx, [-140, H * 0.2 + w2], [W * 0.28 - s * 0.25, H * 0.8 - w1], [W * 0.72 - s * 0.25, H * 0.86 + w2], [W + 140, H * 0.36], 130, skin.ribbonA, 0.34, 38);
+    ctx.restore();
+  }
+
+  function drawCursorAndRipple(ctx, x, y, opts = {}) {
+    const scale = opts.scale ?? 1;
+    const alpha = opts.alpha ?? 1;
+    const rippleP = opts.rippleProgress ?? 0;
+    const rippleCol = opts.rippleColor || [242, 96, 60];
+    if (rippleP > 0 && rippleP < 1) {
+      const rp = easeOutCubic(rippleP);
+      const ra = 1 - rippleP;
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(x, y, lerp(22, 76, rp), 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(${rippleCol[0]},${rippleCol[1]},${rippleCol[2]},${(ra * 0.88).toFixed(3)})`;
+      ctx.lineWidth = lerp(4, 1.2, rp);
+      ctx.stroke();
+      ctx.restore();
+    }
+    if (alpha <= 0.01) return;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.translate(x, y);
+    ctx.scale(scale, scale);
+    ctx.shadowColor = 'rgba(0,0,0,0.6)';
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+    ctx.beginPath();
+    ctx.moveTo(0, 0); ctx.lineTo(0, 31); ctx.lineTo(8, 24); ctx.lineTo(14, 35);
+    ctx.lineTo(19, 32.5); ctx.lineTo(13, 21.8); ctx.lineTo(23, 21.8); ctx.closePath();
+    ctx.fillStyle = '#0d0f14'; ctx.fill();
+    ctx.lineWidth = 2.3; ctx.strokeStyle = '#ffffff'; ctx.lineJoin = 'round'; ctx.stroke();
+    ctx.restore();
+  }
+
+  function typewriterSlice(text, progress, t = 0) {
+    const s = String(text || '');
+    const count = Math.floor(clamp(progress, 0, 1) * s.length + 0.0001);
+    const caretAlpha = progress < 1 ? 1 : (Math.sin(t * 14) > -0.2 ? 1 : 0.2);
+    return { text: s.slice(0, count), caretAlpha, done: count >= s.length };
+  }
+
+  function drawRadialBurst(ctx, cx, cy, progress, color = [255, 148, 86], rays = 28) {
+    const bp = easeOutCubic(clamp(progress, 0, 1));
+    const ba = 1 - clamp(progress, 0, 1);
+    if (ba <= 0.01) return;
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, lerp(40, 560, bp), 0, Math.PI * 2);
+    ctx.strokeStyle = `rgba(${color[0]},${color[1]},${color[2]},${(0.85 * ba).toFixed(3)})`;
+    ctx.lineWidth = lerp(26, 6, bp);
+    ctx.filter = 'blur(8px)';
+    ctx.stroke();
+    ctx.filter = 'none';
+    for (let i = 0; i < rays; i++) {
+      const ang = (i / rays) * Math.PI * 2 + (i % 3) * 0.07;
+      const r0 = lerp(60, 220, bp) + (i % 4) * 35;
+      const r1 = r0 + lerp(55, 240, bp);
+      ctx.beginPath();
+      ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+      ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+      ctx.strokeStyle = `rgba(255,225,195,${(0.55 * ba).toFixed(3)})`;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /**
+   * L1: Drive a preloaded 8x5 (or cols x rows) sprite sheet inside window.__seek(t)
+   * for zero-stutter embedded live video thumbnails at native aspect ratio.
+   */
+  function liveSpriteCard(el, t, opts = {}) {
+    if (!el) return;
+    const cols = opts.cols || 8;
+    const rows = opts.rows || 5;
+    const total = opts.frames || cols * rows;
+    const fps = opts.fps || 14;
+    const idx = Math.floor(Math.max(0, t) * fps) % total;
+    const c = idx % cols;
+    const r = Math.floor(idx / cols);
+    el.style.backgroundSize = `${cols * 100}% ${rows * 100}%`;
+    el.style.backgroundPosition = `${(c / Math.max(1, cols - 1)) * 100}% ${(r / Math.max(1, rows - 1)) * 100}%`;
+  }
+
+  /**
+   * L1: Unified 3D elliptical orbital carousel around a central monolith.
+   * Automatically computes depth scale, blur, yaw, opacity, and front/back z-index.
+   */
+  function orbit3DCarousel(elements, t, opts = {}) {
+    const n = elements.length;
+    if (!n) return;
+    const rx = opts.rx || 385;
+    const ry = opts.ry || 205;
+    const startOrbitAt = opts.startOrbitAt ?? 0.95;
+    const speed = opts.speed ?? 0.62;
+    const centerZ = opts.centerZ ?? 12;
+    const orbitT = Math.max(0, t - startOrbitAt);
+    const spin = orbitT * speed * easeOutCubic(clamp(orbitT / 0.75, 0, 1));
+
+    for (let i = 0; i < n; i++) {
+      const el = elements[i];
+      if (!el) continue;
+      const popAt = (opts.popStart ?? 0.25) + i * (opts.popStep ?? 0.16);
+      const dt = t - popAt;
+      const pop = easeOutBack(clamp(dt / 0.48, 0, 1));
+      const baseAng = (opts.baseAngle ?? Math.PI / 2) + i * ((Math.PI * 2) / n);
+      const theta = baseAng + spin;
+
+      const cx = Math.cos(theta) * rx;
+      const cy = Math.sin(theta) * ry;
+      const z = Math.sin(theta); // -1 (back) .. +1 (front)
+      const depthScale = 0.72 + 0.40 * ((z + 1) / 2);
+      const yaw = -Math.cos(theta) * 18;
+      const blurPx = z < -0.20 ? (-z - 0.20) * 2.2 : 0;
+
+      el.style.opacity = clamp(dt / 0.20, 0, 1) * (0.76 + 0.24 * ((z + 1) / 2));
+      el.style.zIndex = z < 0
+        ? Math.max(1, centerZ - 6 + Math.round((z + 1) * 4))
+        : centerZ + 2 + Math.round(z * 8);
+      el.style.filter = blurPx > 0.1 ? `blur(${blurPx.toFixed(1)}px)` : 'none';
+      el.style.transform = `translate(${cx.toFixed(1)}px, ${(cy + (1 - pop) * 44).toFixed(1)}px) perspective(1000px) rotateY(${yaw.toFixed(1)}deg) scale(${(depthScale * (0.82 + 0.18 * pop)).toFixed(3)})`;
+    }
+  }
+
+  /**
+   * L1: Multi-part mechanical snap-in assembly onto a rock-steady base body (zero swaying!).
+   * Each part: { el, flashEl, startAt, dur, fromX, fromY, toX, toY, recoilX, recoilY }
+   */
+  function mechanicalSnapAssembly(stageEl, parts, t) {
+    let rx = 0, ry = 0;
+    for (const p of parts) {
+      const dur = p.dur || 0.70;
+      const hitAt = p.startAt + dur;
+      const u = easeOutCubic(clamp((t - p.startAt) / dur, 0, 1));
+      if (p.el) {
+        const x = lerp(p.fromX || 0, p.toX || 0, u);
+        const y = lerp(p.fromY || 0, p.toY || 0, u);
+        p.el.style.opacity = clamp((t - (p.startAt - 0.10)) / 0.22, 0, 1);
+        p.el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      }
+      const rec = Math.sin(clamp((t - hitAt) / 0.16, 0, 1) * Math.PI);
+      rx += rec * (p.recoilX || 0);
+      ry += rec * (p.recoilY || 0);
+      if (p.flashEl) {
+        const dt = t - hitAt;
+        const v = (dt < 0 || dt > 0.45) ? 0 : (dt < 0.08 ? dt / 0.08 : 1 - (dt - 0.08) / 0.37);
+        p.flashEl.style.opacity = v;
+        p.flashEl.style.transform = `scale(${(0.6 + 0.7 * (1 - v)).toFixed(3)})`;
+      }
+    }
+    if (stageEl) stageEl.style.transform = `translate(${rx.toFixed(1)}px, ${ry.toFixed(1)}px)`;
+  }
+
+  /**
+   * L1: Safe screen-recording focus zoom math (hard-capped at <= 1.30x so full prompts never clip).
+   */
+  function followFocusZoom(t, opts = {}) {
+    const smoothstep = (a, b, x) => {
+      const u = clamp((x - a) / Math.max(1e-6, b - a), 0, 1);
+      return u * u * (3 - 2 * u);
+    };
+    const baseZ = opts.baseZoom ?? 1.04;
+    const peakZ = Math.min(1.30, opts.peakZoom ?? 1.24);
+    const zIn = smoothstep(opts.zoomInStart ?? 1.2, opts.zoomInEnd ?? 2.4, t);
+    const zOut = opts.zoomOutStart != null ? smoothstep(opts.zoomOutStart, opts.zoomOutEnd ?? (opts.zoomOutStart + 1.4), t) : 0;
+    const z = baseZ + (peakZ - baseZ) * zIn * (1 - 0.5 * zOut);
+    return { z, fx: opts.fx ?? 0.46, fy: opts.fy ?? 0.88 };
+  }
+
   global.EditMotionL1 = {
     clamp, lerp, seg, expoOut, easeOutCubic, easeOutBack, spring,
     BITMAP_FONT, drawPixelText, drawChunkyPixelFrame, drawPixelReticle,
-    EDITORIAL_SKINS, drawRoundRect, drawGridDesk, drawWarmCard,
-    drawHighlightSweep, drawHandCircle, parabolicHop
+    EDITORIAL_SKINS, SAAS_GLASS_SKINS, drawRoundRect, drawGridDesk, drawWarmCard,
+    drawHighlightSweep, drawHandCircle, parabolicHop,
+    drawFlowingRibbon, drawRibbonGlowBg, drawCursorAndRipple, typewriterSlice, drawRadialBurst,
+    liveSpriteCard, orbit3DCarousel, mechanicalSnapAssembly, followFocusZoom
   };
 })(window);

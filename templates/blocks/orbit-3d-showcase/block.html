@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<script src="../../../shared/motion/primitives.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1440px; overflow: hidden;
+    background: radial-gradient(ellipse 92% 66% at 50% 44%, #FFFDF8 0%, #F7F0E2 48%, #E7DEC9 100%);
+    font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif;
+    position: relative;
+  }
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(164,142,108,0.13) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(164,142,108,0.13) 1px, transparent 1px);
+    background-size: 108px 108px;
+  }
+  .header { position: absolute; top: 82px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 14px; z-index: 30; }
+  .eyebrow { padding: 10px 28px; border-radius: 999px; background: rgba(255,253,248,0.94); box-shadow: 0 10px 26px rgba(82,62,32,0.10); font-size: 24px; color: #7A6345; }
+  .title { font-size: 56px; color: #2B2218; }
+  .title .accent { color: #C94236; }
+  .orbit-ring { position: absolute; left: 50%; top: 690px; width: 860px; height: 420px; margin: -210px 0 0 -430px; border-radius: 50%; border: 2.5px dashed rgba(196,168,128,0.40); z-index: 4; }
+  .monolith {
+    position: absolute; left: 50%; top: 566px; transform: translateX(-50%);
+    width: 246px; height: 246px; border-radius: 52px;
+    background: linear-gradient(155deg, rgba(255,254,251,0.97), rgba(248,242,231,0.92));
+    box-shadow: 0 18px 0 rgba(214,198,172,0.74), 0 42px 84px rgba(72,54,30,0.22);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; z-index: 12;
+  }
+  .mono-icon { width: 68px; height: 68px; border-radius: 20px; background: linear-gradient(135deg, #DC5745, #C94236); color: #FFF; font-size: 32px; display: flex; align-items: center; justify-content: center; }
+  .mono-title { font-size: 46px; color: #2B2218; line-height: 1; }
+  .mono-sub { font-size: 22px; color: #8A7558; }
+  .orb-card {
+    position: absolute; left: 540px; top: 690px; width: 286px; height: 382px; margin: -191px 0 0 -143px;
+    padding: 12px; border-radius: 30px; background: #FFFDF9;
+    box-shadow: 10px 14px 0 rgba(214,198,172,0.70), 22px 36px 64px rgba(72,54,30,0.22);
+  }
+  .live-sp { width: 100%; height: 100%; border-radius: 20px; background-size: 800% 500%; background-repeat: no-repeat; background-color: #EFE5D3; }
+  .chip { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); white-space: nowrap; padding: 8px 20px; border-radius: 999px; background: rgba(255,253,248,0.95); box-shadow: 0 8px 20px rgba(45,35,24,0.20); font-size: 21px; color: #2B2218; }
+</style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="header" id="hdr">
+    <div class="eyebrow" id="eyebrow">通用兼容 · 实测有效</div>
+    <div class="title"><span id="tPre">一套 Skill </span><span class="accent" id="tAcc">不挑 Agent</span></div>
+  </div>
+  <div class="orbit-ring" id="ring"></div>
+  <div class="monolith" id="mono">
+    <div class="mono-icon">✦</div>
+    <div class="mono-title" id="mTitle">Skill</div>
+    <div class="mono-sub" id="mSub">不挑 Agent</div>
+  </div>
+  <div id="cardsRoot"></div>
+<script>
+const L1 = window.EditMotionL1;
+let cardEls = [], cardConfigs = [];
+window.__setProps = function(p = {}) {
+  if (p.eyebrow) document.getElementById('eyebrow').textContent = p.eyebrow;
+  if (p.titlePrefix) document.getElementById('tPre').textContent = p.titlePrefix;
+  if (p.titleAccent) document.getElementById('tAcc').textContent = p.titleAccent;
+  if (p.centerTitle) document.getElementById('mTitle').textContent = p.centerTitle;
+  if (p.centerSub) document.getElementById('mSub').textContent = p.centerSub;
+  cardConfigs = p.cards || [
+    { label: '案例 01', spriteUrl: '', fps: 15 },
+    { label: '案例 02', spriteUrl: '', fps: 15 },
+    { label: '案例 03', spriteUrl: '', fps: 14 },
+    { label: '案例 04', spriteUrl: '', fps: 14 },
+    { label: '案例 05', spriteUrl: '', fps: 12 },
+  ];
+  const root = document.getElementById('cardsRoot');
+  root.innerHTML = '';
+  cardEls = cardConfigs.map((c) => {
+    const div = document.createElement('div');
+    div.className = 'orb-card';
+    div.innerHTML = `<div class="live-sp" style="background-image:${c.spriteUrl ? `url('${c.spriteUrl}')` : 'none'}"></div><div class="chip">${c.label || ''}</div>`;
+    root.appendChild(div);
+    return div;
+  });
+};
+window.__setProps({});
+window.__seek = function(t) {
+  const pH = L1.easeOutCubic(L1.clamp(t / 0.4, 0, 1));
+  document.getElementById('hdr').style.opacity = pH;
+  const pM = L1.easeOutBack(L1.clamp(t / 0.48, 0, 1));
+  document.getElementById('mono').style.opacity = L1.clamp(t / 0.2, 0, 1);
+  document.getElementById('mono').style.transform = `translateX(-50%) scale(${0.72 + 0.28 * pM})`;
+  cardEls.forEach((el, i) => L1.liveSpriteCard(el.querySelector('.live-sp'), t, { fps: cardConfigs[i]?.fps || 14 }));
+  L1.orbit3DCarousel(cardEls, t, { rx: 385, ry: 205, speed: 0.62, centerZ: 12 });
+};
+</script>
+</body>
+</html>

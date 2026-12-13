@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<script src="../../../shared/motion/primitives.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1440px; overflow: hidden;
+    background: radial-gradient(ellipse 92% 66% at 50% 34%, #FFFDF8 0%, #F7F0E2 48%, #E7DEC9 100%);
+    font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif;
+    position: relative;
+  }
+  .bg-grid { position: absolute; inset: 0; background-image: linear-gradient(to right, rgba(164,142,108,0.13) 1px, transparent 1px), linear-gradient(to bottom, rgba(164,142,108,0.13) 1px, transparent 1px); background-size: 108px 108px; }
+  .header { position: absolute; top: 82px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; z-index: 20; }
+  .eyebrow { padding: 10px 28px; border-radius: 999px; background: rgba(255,253,248,0.94); box-shadow: 0 10px 26px rgba(82,62,32,0.10); font-size: 23px; color: #C94236; }
+  .title { font-size: 62px; color: #2B2218; }
+  .title .accent { color: #C94236; }
+  .win {
+    position: absolute; left: 50%; top: 278px; width: 860px; height: 556px;
+    border-radius: 38px; background: linear-gradient(155deg, rgba(255,254,251,0.96), rgba(250,245,235,0.90));
+    box-shadow: 18px 24px 0 rgba(214,198,172,0.74), 38px 62px 104px rgba(72,54,30,0.22);
+    display: flex; flex-direction: column; overflow: hidden; z-index: 12;
+  }
+  .win-bar { height: 74px; padding: 0 32px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(164,142,108,0.14); }
+  .dots { display: flex; gap: 11px; } .d { width: 15px; height: 15px; border-radius: 50%; }
+  .d1 { background: #DC5745; } .d2 { background: #E8A849; } .d3 { background: #D4C3A8; }
+  .online { padding: 8px 20px; border-radius: 999px; background: #FDF0DC; color: #B46218; font-size: 21px; }
+  .chat-body { flex: 1; padding: 34px 36px; display: flex; flex-direction: column; justify-content: space-between; }
+  .u-bub { align-self: flex-end; padding: 20px 34px; border-radius: 28px 28px 8px 28px; background: linear-gradient(135deg, #DC5745, #C43B30); color: #FFF; font-size: 28px; }
+  .a-bub { align-self: flex-start; padding: 24px 30px; border-radius: 26px 26px 26px 8px; background: #FFF; box-shadow: 0 12px 30px rgba(72,54,30,0.10); }
+  .a-t1 { font-size: 27px; color: #2B2218; margin-bottom: 6px; } .a-t2 { font-size: 21px; color: #B46218; }
+  .in-bar { height: 74px; padding: 0 18px; border-radius: 24px; background: #FFF; display: flex; align-items: center; justify-content: space-between; color: #8A7558; font-size: 24px; }
+  .send { width: 52px; height: 52px; border-radius: 16px; background: linear-gradient(135deg, #DC5745, #C43B30); color: #FFF; display: flex; align-items: center; justify-content: center; }
+  .sat {
+    position: absolute; padding: 24px 32px; border-radius: 30px;
+    background: linear-gradient(145deg, rgba(255,254,251,0.96), rgba(250,245,235,0.90));
+    box-shadow: 14px 18px 0 rgba(214,198,172,0.72), 28px 44px 72px rgba(72,54,30,0.18); z-index: 15;
+  }
+  .sat-l { left: 56px; top: 904px; } .sat-r { right: 56px; top: 964px; }
+  .sat-n { font-size: 32px; color: #2B2218; margin-bottom: 8px; }
+  .sat-b { display: inline-block; padding: 5px 16px; border-radius: 999px; background: #FDF0DC; color: #B46218; font-size: 20px; }
+</style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="header" id="hdr">
+    <div class="eyebrow" id="eb">STEP 01 · 准备工作</div>
+    <div class="title"><span id="t1">打开</span><span class="accent" id="t2">任意一个</span><span id="t3"> AI Agent</span></div>
+  </div>
+  <div class="win" id="win">
+    <div class="win-bar"><div class="dots"><div class="d d1"></div><div class="d d2"></div><div class="d d3"></div></div><div id="wt" style="color:#7A6345;font-size:24px;">AI Agent 工作台</div><div class="online">● 在线就绪</div></div>
+    <div class="chat-body">
+      <div class="u-bub" id="ub">帮我安装动效 Skill</div>
+      <div class="a-bub" id="ab"><div class="a-t1" id="at1">收到，正在为你自动配置环境</div><div class="a-t2" id="at2">● 无需手写代码 · 全自动执行</div></div>
+      <div class="in-bar"><span>+ 输入提示词即可开始 |</span><div class="send">↑</div></div>
+    </div>
+  </div>
+  <div class="sat sat-l" id="sl"><div class="sat-n" id="sn1">国产 Agent</div><div class="sat-b" id="sb1">✓ 直接可用</div></div>
+  <div class="sat sat-r" id="sr"><div class="sat-n" id="sn2">海外 Agent</div><div class="sat-b" id="sb2">✓ 同样支持</div></div>
+<script>
+const L1 = window.EditMotionL1;
+window.__setProps = function(p = {}) {
+  const set = (id, v) => { if (v) document.getElementById(id).textContent = v; };
+  set('eb', p.eyebrow); set('t1', p.titleLeft); set('t2', p.titleAccent); set('t3', p.titleRight);
+  set('wt', p.windowTitle); set('ub', p.userPrompt); set('at1', p.aiReply); set('at2', p.aiSub);
+  set('sn1', p.leftName); set('sb1', p.leftBadge); set('sn2', p.rightName); set('sb2', p.rightBadge);
+};
+window.__seek = function(t) {
+  const pH = L1.easeOutCubic(L1.clamp(t / 0.42, 0, 1));
+  document.getElementById('hdr').style.opacity = pH;
+  const pW = L1.easeOutCubic(L1.clamp((t - 0.12) / 0.58, 0, 1));
+  document.getElementById('win').style.opacity = pW;
+  document.getElementById('win').style.transform = `translateX(-50%) perspective(1100px) rotateY(${-6 + (1 - pW) * 10}deg) rotateX(4deg) rotateZ(-1.2deg) translateY(${(1 - pW) * 44 + Math.sin(t * 1.8) * 5}px)`;
+  const pU = L1.easeOutBack(L1.clamp((t - 0.72) / 0.42, 0, 1));
+  document.getElementById('ub').style.opacity = L1.clamp((t - 0.72) / 0.2, 0, 1);
+  document.getElementById('ub').style.transform = `scale(${0.85 + 0.15 * pU})`;
+  const pA = L1.easeOutBack(L1.clamp((t - 1.38) / 0.45, 0, 1));
+  document.getElementById('ab').style.opacity = L1.clamp((t - 1.38) / 0.2, 0, 1);
+  document.getElementById('ab').style.transform = `scale(${0.88 + 0.12 * pA})`;
+  const pL = L1.easeOutBack(L1.clamp((t - 2.25) / 0.48, 0, 1));
+  document.getElementById('sl').style.opacity = L1.clamp((t - 2.25) / 0.2, 0, 1);
+  document.getElementById('sl').style.transform = `perspective(900px) rotateY(8deg) rotateZ(-3deg) translateY(${(1 - pL) * 48}px)`;
+  const pR = L1.easeOutBack(L1.clamp((t - 2.85) / 0.48, 0, 1));
+  document.getElementById('sr').style.opacity = L1.clamp((t - 2.85) / 0.2, 0, 1);
+  document.getElementById('sr').style.transform = `perspective(900px) rotateY(-8deg) rotateZ(3deg) translateY(${(1 - pR) * 48}px)`;
+};
+</script>
+</body>
+</html>

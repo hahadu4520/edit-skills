@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<script src="../../../shared/motion/primitives.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 1080px; height: 1440px; overflow: hidden;
+    background: radial-gradient(ellipse 92% 66% at 52% 36%, #FFFDF8 0%, #F7F0E2 48%, #E7DEC9 100%);
+    font-family: "SourceHanSansSC-Heavy", "PingFang SC", "Microsoft YaHei", sans-serif;
+    position: relative;
+  }
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(to right, rgba(164,142,108,0.13) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(164,142,108,0.13) 1px, transparent 1px);
+    background-size: 108px 108px;
+  }
+  .header { position: absolute; top: 96px; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; gap: 18px; z-index: 20; }
+  .eyebrow { padding: 10px 28px; border-radius: 999px; background: rgba(255,253,248,0.92); box-shadow: 0 10px 26px rgba(82,62,32,0.10); font-size: 24px; color: #7A6345; }
+  .title { font-size: 68px; color: #2B2218; }
+  .title .accent { background: linear-gradient(135deg, #DC5745, #C94236 55%, #E09638); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .stage { position: absolute; left: 266px; top: 274px; width: 740px; height: 650px; z-index: 10; }
+  .layer { position: absolute; left: 0; top: 0; width: 740px; height: auto; pointer-events: none; }
+  .status-card {
+    position: absolute; right: 64px; top: 974px; display: flex; align-items: center; gap: 16px;
+    padding: 18px 30px; border-radius: 26px; background: rgba(255,254,251,0.96);
+    box-shadow: 12px 16px 0 rgba(214,198,172,0.72), 26px 40px 68px rgba(72,54,30,0.18); z-index: 16;
+  }
+  .orb { width: 48px; height: 48px; border-radius: 50%; background: linear-gradient(135deg, #DC5745, #C94236); color: #FFF; font-size: 26px; display: flex; align-items: center; justify-content: center; }
+  .st-main { font-size: 28px; color: #2B2218; } .st-sub { font-size: 20px; color: #C94236; }
+</style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="header" id="hdr">
+    <div class="eyebrow" id="eyebrow">Step 01 · 自动装配</div>
+    <div class="title"><span id="tPre">Skill </span><span class="accent" id="tAcc">自动安装好</span></div>
+  </div>
+  <div class="stage" id="stage">
+    <img class="layer" id="bodyImg" />
+    <img class="layer" id="p1Img" />
+    <img class="layer" id="p2Img" />
+    <img class="layer" id="p3Img" />
+  </div>
+  <div class="status-card" id="stCard">
+    <div class="orb">✓</div>
+    <div><div class="st-main" id="stMain">插件已就绪</div><div class="st-sub" id="stSub">随时一键开拍</div></div>
+  </div>
+<script>
+const L1 = window.EditMotionL1;
+let partDefs = [];
+window.__setProps = function(p = {}) {
+  if (p.eyebrow) document.getElementById('eyebrow').textContent = p.eyebrow;
+  if (p.titlePrefix) document.getElementById('tPre').textContent = p.titlePrefix;
+  if (p.titleAccent) document.getElementById('tAcc').textContent = p.titleAccent;
+  if (p.statusMain) document.getElementById('stMain').textContent = p.statusMain;
+  if (p.statusSub) document.getElementById('stSub').textContent = p.statusSub;
+  if (p.bodyUrl) document.getElementById('bodyImg').src = p.bodyUrl;
+  const ids = ['p1Img', 'p2Img', 'p3Img'];
+  partDefs = (p.parts || []).slice(0, 3).map((pt, idx) => {
+    const el = document.getElementById(ids[idx]);
+    if (pt.url) el.src = pt.url;
+    return { el, startAt: pt.startAt ?? (0.45 + idx * 0.8), dur: 0.7, fromX: pt.fromX || 0, fromY: pt.fromY || 0, toX: pt.toX || 0, toY: pt.toY || 0, recoilX: pt.recoilX || 0, recoilY: pt.recoilY || 0 };
+  });
+};
+window.__seek = function(t) {
+  document.getElementById('hdr').style.opacity = L1.easeOutCubic(L1.clamp(t / 0.35, 0, 1));
+  L1.mechanicalSnapAssembly(document.getElementById('stage'), partDefs, t);
+  const pS = L1.easeOutBack(L1.clamp((t - 2.95) / 0.45, 0, 1));
+  const st = document.getElementById('stCard');
+  st.style.opacity = L1.clamp((t - 2.95) / 0.2, 0, 1);
+  st.style.transform = `translateY(${(1 - pS) * 32}px) scale(${0.86 + 0.14 * pS})`;
+};
+</script>
+</body>
+</html>

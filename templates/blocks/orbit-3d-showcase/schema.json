@@ -1,0 +1,16 @@
+{
+  "id": "orbit-3d-showcase",
+  "name": "3D 核心多卡同轨公转展台",
+  "summary": "中央无描边磨砂 3D 核心方块 + N 张原生 3:4 动态雪碧图卡片同轨 3D 椭圆公转，适合讲解“一套方法/Skill 兼容多平台/多案例”。",
+  "skin_default": "editorial_beige_warm",
+  "props_schema": {
+    "eyebrow": "string",
+    "titlePrefix": "string",
+    "titleAccent": "string",
+    "centerTitle": "string",
+    "centerSub": "string",
+    "cards": [
+      { "label": "string", "spriteUrl": "file:///path/to/8x5_sprite.jpg", "fps": 15 }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "id": "prop-plugin-assembly",
+  "name": "3D 行业实物多部件磁吸装配",
+  "summary": "主体实物稳固不动（严禁晃动），多块独立 3D 插件依次沿轴线磁吸咔嗒装入机身并融为一体，适合表达“安装 Skill / 装上外挂 / 能力升级”。",
+  "skin_default": "editorial_beige_warm",
+  "mascot_enter_t": 0.0,
+  "props_schema": {
+    "eyebrow": "string",
+    "titlePrefix": "string",
+    "titleAccent": "string",
+    "statusMain": "string",
+    "statusSub": "string",
+    "bodyUrl": "file:///path/to/base_body.png",
+    "parts": [
+      { "url": "file:///path/to/part.png", "startAt": 0.45, "fromX": -60, "fromY": 26, "toX": 86, "toY": -36 }
+    ]
+  }
+}

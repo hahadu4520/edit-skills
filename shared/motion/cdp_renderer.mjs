@@ -162,6 +162,9 @@ try {
       expression: `(window.__seek || window.seek || (()=>{}))(${t}, ${args.duration});`,
     });
     const isPng = args.out.toLowerCase().endsWith('.png');
+    if (isPng) {
+      await cdp.send('Emulation.setDefaultBackgroundColorOverride', { color: { r: 0, g: 0, b: 0, a: 0 } });
+    }
     const { data } = await cdp.send('Page.captureScreenshot', {
       format: isPng ? 'png' : 'jpeg', quality: isPng ? undefined : 93, fromSurface: true,
     });
